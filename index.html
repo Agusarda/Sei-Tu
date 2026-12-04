@@ -2432,6 +2432,18 @@ window.onload = () => {
                     if (tieneControl && parseInt(input.value) > stockDisp) {
                         input.value = stockDisp;
                     }
+
+                    const esSoloLocal = input.dataset.sl === "true";
+                    const sigueApagadaPorEntrega = (modoEntregaGlobal === 'Delivery' && esSoloLocal);
+                    if (!sigueApagadaPorEntrega) {
+                        card.style.opacity = "1";
+                        card.style.filter = "none";
+                        card.style.pointerEvents = "auto";
+                        card.querySelectorAll('img:not(.badge-sin-stock), h4, .price, .control-cantidad, [id^="box-"]').forEach(el => {
+                            el.style.opacity = "";
+                            el.style.filter = "";
+                        });
+                    }
                 }
             });
             filtrarProductosPorEntrega();
