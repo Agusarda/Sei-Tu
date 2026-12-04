@@ -1346,6 +1346,7 @@ const firebaseConfig = {
 };
 
 let completo = {}; 
+let mapaStock = {};
 let seleccionesUsuario = {};
 const btnVaciar = document.getElementById("btn-vaciar");
 
@@ -1365,6 +1366,16 @@ async function cargarDatos() {
         const data = snapshot.val();
         
         if (data) {
+            // Cargar mapa de stock desde el ABM
+            mapaStock = {};
+            if (data.inventario_abm) {
+                Object.values(data.inventario_abm).forEach(item => {
+                    if (item && item.nombre) {
+                        mapaStock[item.nombre.trim().toUpperCase()] = Number(item.stock) || 0;
+                    }
+                });
+            }
+
             // Cargar configuración de precio Km
             if (data.configuracion && data.configuracion.precioKm) {
                 precioKmGlobal = data.configuracion.precioKm;
@@ -1380,9 +1391,9 @@ async function cargarDatos() {
             }
             renderizarModalHorariosCliente();
 
-            // Filtrar claves de configuración para aislar productos/categorías
+            // Filtrar claves de configuración e inventario para aislar productos/categorías
             const categoriasSolamente = Object.entries(data).filter(
-                ([key]) => !['precioKm', 'configuracion', 'horarios'].includes(key)
+                ([key]) => !['precioKm', 'configuracion', 'horarios', 'inventario_abm'].includes(key)
             );
 
             const ordenado = categoriasSolamente.sort(([, a], [, b]) => (a.o || 0) - (b.o || 0));
@@ -1425,16 +1436,20 @@ function guardarEnNube() {
         }
     });
 
-    // 3. Preparar objeto completo a guardar en Firebase
-    const datosAGuardar = {
-        ...completo,
-        configuracion: {
-            precioKm: precioKmGlobal,
-            horarios: horariosConfig
+    // 3. Preparar objeto completo a guardar en Firebase (preservando inventario_abm)
+    database.ref('/inventario_abm').once('value').then((snapStock) => {
+        const datosAGuardar = {
+            ...completo,
+            configuracion: {
+                precioKm: precioKmGlobal,
+                horarios: horariosConfig
+            }
+        };
+        if (snapStock.exists()) {
+            datosAGuardar.inventario_abm = snapStock.val();
         }
-    };
-
-    database.ref('/').set(datosAGuardar)
+        return database.ref('/').set(datosAGuardar);
+    })
     .then(() => {
         alert("¡Cambios guardados con éxito!");
         const panel = document.getElementById('modal-admin');
@@ -1872,8 +1887,10 @@ function init() {
             <div class="grid">
                 ${cat.i.map((p, idx) => {
                     const esSoloLocal = p.sl === true;
-                    const esSinStock = p.ss === true;
                     const nombreOriginal = p.n ? p.n.trim().toUpperCase() : "";
+                    const tieneControlStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreOriginal);
+                    const stockDisponible = tieneControlStock ? mapaStock[nombreOriginal] : Infinity;
+                    const esSinStock = (p.ss === true) || (tieneControlStock && stockDisponible <= 0);
                     
                     const esSinTacc = nombreOriginal.includes("SIN TACC");
                     const esVegano = nombreOriginal.includes("VEGANO");
@@ -1922,9 +1939,17 @@ function ajustarCant(id, cambio, catKey, itemIdx) {
     const input = document.getElementById(id);
     if (!input) return;
 
+    const nombreClave = (input.dataset.n || "").trim().toUpperCase();
+    const maxStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave) ? mapaStock[nombreClave] : Infinity;
+
     let valor = parseInt(input.value) || 0;
     valor += cambio;
     if (valor < 0) valor = 0;
+
+    if (valor > maxStock) {
+        alert(`Solo quedan ${maxStock} unidades disponibles de este producto.`);
+        valor = maxStock;
+    }
     
     input.value = valor;
     input.setAttribute('value', valor); 
@@ -2365,6 +2390,53 @@ function enviar() {
 window.onload = () => {
     cargarDatos();
     iniciarAutocomplete();
+    database.ref('/inventario_abm').on('value', (snapshot) => {
+        const inv = snapshot.val();
+        mapaStock = {};
+        if (inv) {
+            Object.values(inv).forEach(item => {
+                if (item && item.nombre) {
+                    mapaStock[item.nombre.trim().toUpperCase()] = Number(item.stock) || 0;
+                }
+            });
+        }
+        if (Object.keys(completo).length > 0) {
+            // Actualizar estado sin-stock en las tarjetas existentes sin borrar selecciones válidas
+            document.querySelectorAll('.card').forEach(card => {
+                const input = card.querySelector('.cantidad');
+                if (!input) return;
+                const nombreClave = (input.dataset.n || "").trim().toUpperCase();
+                const tieneControl = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave);
+                const stockDisp = tieneControl ? mapaStock[nombreClave] : Infinity;
+                const sinStockAhora = (input.dataset.ss === "true") || (tieneControl && stockDisp <= 0);
+
+                if (sinStockAhora) {
+                    card.classList.add('sin-stock-card');
+                    if (!card.querySelector('.badge-sin-stock')) {
+                        const badge = document.createElement('div');
+                        badge.className = 'badge-sin-stock';
+                        badge.textContent = 'Sin Stock';
+                        const h4 = card.querySelector('h4');
+                        if (h4) card.insertBefore(badge, h4);
+                    }
+                    if (parseInt(input.value) > 0) {
+                        input.value = 0;
+                        const box = document.getElementById("box-" + input.id);
+                        if (box) box.innerHTML = "";
+                        delete seleccionesUsuario[input.id];
+                    }
+                } else {
+                    card.classList.remove('sin-stock-card');
+                    const badge = card.querySelector('.badge-sin-stock');
+                    if (badge && input.dataset.ss !== "true") badge.remove();
+                    if (tieneControl && parseInt(input.value) > stockDisp) {
+                        input.value = stockDisp;
+                    }
+                }
+            });
+            filtrarProductosPorEntrega();
+        }
+    });
 };
 
 let modoEntregaGlobal = "";
