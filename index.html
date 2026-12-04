@@ -1128,12 +1128,15 @@
     <button class="menu-toggle" onclick="toggleMenu()">☰ Menú</button>
 </div>
 
-<div id="quick-switch" style="position: fixed; top: 15px; right: 15px; z-index: 8500; display: none; gap: 10px;">
+<div id="quick-switch" style="position: fixed; top: 15px; right: 15px; z-index: 8500; display: none; flex-direction: column; gap: 10px;">
     <button id="switch-to-takeaway" onclick="comenzarPedido('Retiro')" style="background: #0072ff; color: white; border: none; padding: 10px 18px; border-radius: 50px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: none;">
         🛍️ Ir a Take Away
     </button>
     <button id="switch-to-delivery" onclick="comenzarPedido('Delivery')" style="background: #e67e22; color: white; border: none; padding: 10px 18px; border-radius: 50px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: none;">
         🛵 Ir a Delivery
+    </button>
+    <button id="switch-to-mayorista" onclick="comenzarPedido('Mayorista')" style="background: #8e44ad; color: white; border: none; padding: 10px 18px; border-radius: 50px; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: none;">
+        📦 Ir a Mayorista
     </button>
 </div>
 
@@ -2454,12 +2457,20 @@ window.onload = () => {
 let modoEntregaGlobal = "";
 let flyerMostrado = false;
 function comenzarPedido(tipo) {
+    // Opcional pero recomendado: limpiar el carrito si pasa de Minorista a Mayorista o viceversa
+    if ((modoEntregaGlobal === 'Mayorista') !== (tipo === 'Mayorista')) {
+        document.querySelectorAll("input.cantidad").forEach(input => input.value = 0);
+        seleccionesUsuario = {};
+        costoEnvioCalculado = 0;
+        envioCalculado = false;
+    }
+
     modoEntregaGlobal = tipo;
     cerrarTodo();
 
     if ((tipo === 'Delivery' || tipo === 'Retiro') && !flyerMostrado) {
         abrirFlyer();
-        flyerMostrado = true; // Guardamos que ya se mostró
+        flyerMostrado = true; 
     }
 
     const inicio = document.getElementById('pantalla-inicio');
@@ -2467,15 +2478,14 @@ function comenzarPedido(tipo) {
     const quickSwitch = document.getElementById('quick-switch');
     const btnToTakeAway = document.getElementById('switch-to-takeaway');
     const btnToDelivery = document.getElementById('switch-to-delivery');
+    const btnToMayorista = document.getElementById('switch-to-mayorista');
 
     const selectEntrega = document.getElementById("entrega");
     if(selectEntrega) {
         selectEntrega.value = (tipo === 'Delivery') ? 'Delivery' : 'Retiro en Local';
     }
     init(); 
-    
 
-    // Aplicar las restricciones visuales y deshabilitar los productos "Solo Local" si es Delivery
     filtrarProductosPorEntrega();
     toggleDireccion();
 
@@ -2483,11 +2493,16 @@ function comenzarPedido(tipo) {
     if (tipo === 'Delivery') {
         btnToTakeAway.style.display = "block";  
         btnToDelivery.style.display = "none";
+        btnToMayorista.style.display = "block"; // Se muestra debajo de Take Away
     } else if (tipo === 'Retiro') {
         btnToDelivery.style.display = "block";  
         btnToTakeAway.style.display = "none";
-    } else {
-        quickSwitch.style.display = "none"; // Oculta selector rápido si es pedido mayorista
+        btnToMayorista.style.display = "block"; // Se muestra debajo de Delivery
+    } else if (tipo === 'Mayorista') {
+        // Si ya está en Mayorista, mostramos opciones para volver a minorista
+        btnToTakeAway.style.display = "block";
+        btnToDelivery.style.display = "block";
+        btnToMayorista.style.display = "none";
     }
 
     if (inicio.style.display !== "none") {
