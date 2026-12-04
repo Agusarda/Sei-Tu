@@ -1,0 +1,1352 @@
+{
+  "agua": {
+    "i": [
+      {
+        "img": "palito-agua.webp",
+        "n": "Palito de Agua",
+        "opt": [
+          "Frutilla",
+          "Limón",
+          "Uva"
+        ],
+        "p": 1000
+      },
+      {
+        "img": "palito-acido.webp",
+        "n": "Palito Extra Ácido",
+        "p": 1300
+      },
+      {
+        "img": "seitu-fan.webp",
+        "n": "Sei Tu Fan Naranja",
+        "p": 1200
+      },
+      {
+        "img": "piccole.webp",
+        "n": "Piccole Sin TACC",
+        "p": 1200
+      },
+      {
+        "img": "fruti-frozen.webp",
+        "n": "Fruti Frozen Vegano",
+        "p": 1500
+      }
+    ],
+    "o": 9,
+    "t": "Palitos de Agua"
+  },
+  "baldes_y_bombones": {
+    "i": [
+      {
+        "img": "balde-3l.webp",
+        "n": "Balde 3 Litros",
+        "opt": [
+          "Amer-Choco-DDL-Frutilla",
+          "Americana-DDL-Frutilla",
+          "Banana-Flan-Granizado",
+          "Frutilla-DDL-Chocolate",
+          "Granizado-Choco-DDL-Flan",
+          "Tiramisú-Tramontana-DDL"
+        ],
+        "p": 18000
+      },
+      {
+        "img": "balde-5l.webp",
+        "n": "Balde 5 Litros",
+        "opt": [
+          "Amer-Choco-DDL-Frutilla",
+          "Americana-DDL-Frutilla",
+          "Banana-Flan-Granizado",
+          "Granizado-Choco-DDL-Flan"
+        ],
+        "p": 25000
+      },
+      {
+        "img": "frambuesas.webp",
+        "n": "Frambuesa Bañada",
+        "p": 9500
+      },
+      {
+        "img": "arandanos.webp",
+        "n": "Arándano Bañado",
+        "p": 9000
+      },
+      {
+        "img": "bomboncito-clasico.webp",
+        "n": "Bomboncito Clásico",
+        "opt": [
+          "Americana",
+          "Dulce de Leche",
+          "Menta",
+          "Pistacho"
+        ],
+        "p": 9000
+      },
+      {
+        "img": "seichoc-bombon.webp",
+        "n": "Bomboncito Seichoc",
+        "p": 9000
+      }
+    ],
+    "o": 15,
+    "t": "Baldes y Bomboncitos"
+  },
+  "cafeteria": {
+    "i": [
+      {
+        "img": "jarrito.webp",
+        "n": "Café en Jarrito",
+        "p": 2000,
+        "sl": true
+      },
+      {
+        "img": "cleche_jarrito.webp",
+        "n": "Café c/leche en Jarrito",
+        "opt": [
+          "Cortado",
+          "Lágrima",
+          "Mitad y mitad"
+        ],
+        "p": 2000,
+        "sl": true
+      },
+      {
+        "img": "taza.webp",
+        "n": "Café en Taza",
+        "p": 2500,
+        "sl": true
+      },
+      {
+        "img": "cleche_taza.webp",
+        "n": "Café c/leche en Taza",
+        "opt": [
+          "Cortado",
+          "Lágrima",
+          "Mitad y mitad"
+        ],
+        "p": 2800,
+        "sl": true
+      },
+      {
+        "img": "capuccino.webp",
+        "n": "Capuccino",
+        "p": 3000,
+        "sl": true
+      },
+      {
+        "img": "submarino.webp",
+        "n": "Submarino",
+        "p": 3000,
+        "sl": true
+      },
+      {
+        "g": 0,
+        "img": "affogato.webp",
+        "n": "Affogato",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 5000,
+        "sl": true
+      },
+      {
+        "img": "medialuna.webp",
+        "n": "Medialuna",
+        "opt": [
+          "Grasa",
+          "Manteca"
+        ],
+        "p": 600
+      },
+      {
+        "img": "muffin.webp",
+        "n": "Muffin",
+        "opt": [
+          "Chocolate c/DDL",
+          "Vainilla c/Mermelada"
+        ],
+        "p": 2000
+      },
+      {
+        "img": "alfajor.webp",
+        "n": "Alfajor Seibom Black",
+        "p": 900,
+        "ss": true
+      }
+    ],
+    "o": 18,
+    "t": "Cafeteria"
+  },
+  "configuracion": {
+    "horarios": [
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:00"
+      },
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:00"
+      },
+      {
+        "abierto": false,
+        "apertura": "11:00",
+        "cierre": "22:00"
+      },
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:00"
+      },
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:00"
+      },
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:59"
+      },
+      {
+        "abierto": true,
+        "apertura": "12:00",
+        "cierre": "23:59"
+      }
+    ],
+    "precioKm": 600
+  },
+  "congelados": {
+    "i": [
+      {
+        "img": "patitas-500.webp",
+        "n": "Patitas de Pollo 300g",
+        "p": 4500
+      },
+      {
+        "img": "nuggets.webp",
+        "n": "Nuggets Crocantes 300g",
+        "p": 5500
+      },
+      {
+        "img": "muzzarella.webp",
+        "n": "Bastones de Muzzarella 300g",
+        "p": 5500
+      },
+      {
+        "img": "espinaca.webp",
+        "n": "Bocaditos de Espinaca 300g",
+        "p": 3500
+      },
+      {
+        "img": "papas-380.webp",
+        "n": "Papas Fritas 380g",
+        "p": 2900
+      }
+    ],
+    "o": 20,
+    "t": "Congelados"
+  },
+  "copitas_y_conos": {
+    "i": [
+      {
+        "img": "copa-cookie.webp",
+        "n": "Copa 220cc Cookies",
+        "p": 3500
+      },
+      {
+        "img": "copa-fr.webp",
+        "n": "Copa 220cc Fru/Ame Sin TACC",
+        "p": 3500
+      },
+      {
+        "img": "copa-ch.webp",
+        "n": "Copa 220cc Cho/Ddl Sin TACC",
+        "p": 3500
+      },
+      {
+        "img": "cono-ddl.webp",
+        "n": "Cono Tu Dulce de Leche",
+        "p": 3300
+      },
+      {
+        "img": "cono-ame.webp",
+        "n": "Cono Tu Americana",
+        "p": 3300
+      }
+    ],
+    "o": 12,
+    "t": "Copitas y Conos"
+  },
+  "crema": {
+    "i": [
+      {
+        "img": "giovi.webp",
+        "n": "Palito Giovi",
+        "opt": [
+          "Chocolate",
+          "Crema",
+          "Frutilla"
+        ],
+        "p": 1300
+      },
+      {
+        "img": "granizado-americana.webp",
+        "n": "Granizado Americana",
+        "p": 1500
+      },
+      {
+        "img": "dietetico-palito.webp",
+        "n": "Palito Dietetico Vai-Fru Sin TACC",
+        "p": 2300
+      },
+      {
+        "img": "bombon-helado.webp",
+        "n": "Bombón Helado",
+        "p": 1700
+      },
+      {
+        "img": "bombon-crocante.webp",
+        "n": "Bombón Crocante",
+        "p": 1800
+      },
+      {
+        "img": "frisky.webp",
+        "n": "Friski",
+        "p": 1300
+      },
+      {
+        "img": "carita.webp",
+        "n": "Palito Carita Sin TACC",
+        "opt": [
+          "Americana-Frutilla",
+          "Choco-Vainilla",
+          "Crema del Cielo-Americana"
+        ],
+        "p": 1500
+      }
+    ],
+    "o": 10,
+    "t": "Palitos de Crema"
+  },
+  "helado": {
+    "i": [
+      {
+        "g": 4,
+        "img": "1kg.webp",
+        "llevaSalsa": false,
+        "n": "1 KG Helado",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 18000,
+        "sl": false,
+        "ss": false
+      },
+      {
+        "g": 3,
+        "img": "medio-kg.webp",
+        "n": "1/2 KG Helado",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 10000,
+        "ss": false
+      },
+      {
+        "g": 3,
+        "img": "cuarto-kg.webp",
+        "n": "1/4 KG Helado",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 6000,
+        "sl": false,
+        "ss": false
+      },
+      {
+        "img": "bolsita-cucuruchos.webp",
+        "n": "Bolsita Cucuruchos Dulces x3",
+        "p": 400,
+        "ss": false
+      },
+      {
+        "img": "cucuruchon.webp",
+        "n": "Cucuruchon Suelto",
+        "p": 250
+      },
+      {
+        "img": "vaso.webp",
+        "n": "Vasito Comestible",
+        "p": 50
+      },
+      {
+        "g": 1,
+        "img": "cucurucho-1.webp",
+        "llevaSalsa": true,
+        "n": "Cucurucho 1 bocha",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 3000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      },
+      {
+        "g": 2,
+        "img": "cucurucho-2.webp",
+        "llevaSalsa": true,
+        "n": "Cucurucho 2 bochas",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 4000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      },
+      {
+        "g": 3,
+        "img": "cucurucho-3.webp",
+        "llevaSalsa": true,
+        "n": "Cucurucho 3 bochas",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 6000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      },
+      {
+        "g": 1,
+        "img": "vasito-1.webp",
+        "llevaSalsa": true,
+        "n": "Vasito 1 bocha",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 3000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      },
+      {
+        "g": 2,
+        "img": "vasito-2.webp",
+        "llevaSalsa": true,
+        "n": "Vasito 2 bochas",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 4000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      },
+      {
+        "g": 2,
+        "img": "batido.webp",
+        "llevaSalsa": true,
+        "n": "Su Batido",
+        "opt": [
+          "Americana",
+          "Ananá",
+          "Banana Split",
+          "Bananita Dolca",
+          "Cereza a la Crema",
+          "Chocolate",
+          "Chocolate Blanco",
+          "Chocolate con Almendras",
+          "Chocolate Dubai",
+          "Chocolate Marroc",
+          "Chocolate Milka",
+          "Chocolate Shot",
+          "Crema del Cielo",
+          "Crema Flan",
+          "Crema Oreo",
+          "Dulce de Leche",
+          "Dulce de Leche con Nuez",
+          "Dulce de Leche Granizado",
+          "Dulce de Leche Oreo",
+          "Dulce de Leche Sei Tu",
+          "Durazno",
+          "Frutilla a la Crema",
+          "Frutilla al Agua",
+          "Frutilla Cadbury",
+          "Frutos Patagonicos",
+          "Granizado",
+          "Limon",
+          "Limon a la Reina",
+          "Mantecol",
+          "Mascarpone con Frutos Rojos",
+          "Menta Granizada",
+          "Multisabor",
+          "Pistacho",
+          "Sambayon",
+          "Super Chocolate Sei Tu",
+          "Super Dulce de Leche",
+          "Tiramisu",
+          "Tramontana",
+          "Vainilla"
+        ],
+        "p": 6000,
+        "s": true,
+        "salsas": [
+          "Caramelo",
+          "Chocolate",
+          "Dulce de Leche",
+          "Frutilla"
+        ],
+        "sl": true
+      }
+    ],
+    "o": 1,
+    "t": "Helado"
+  },
+  "mayo_bomboncitos": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "frambuesas.webp",
+        "n": "Frambuesas Bañadas x12",
+        "p": 85000
+      },
+      {
+        "img": "arandanos.webp",
+        "n": "Arándanos Bañados x12",
+        "p": 78000
+      },
+      {
+        "img": "bomboncito-clasico.webp",
+        "n": "Bomboncito Clásico x8",
+        "opt": [
+          "Americana",
+          "Dulce de Leche",
+          "Menta",
+          "Pistacho"
+        ],
+        "p": 49700
+      },
+      {
+        "img": "seichoc-bombon.webp",
+        "n": "Bomboncito Seichoc x8",
+        "p": 49700
+      }
+    ],
+    "o": 6,
+    "t": "Bomboncitos"
+  },
+  "mayo_copitas_y_conos": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "copa-cookie.webp",
+        "n": "Copa 220cc Cookies x12",
+        "p": 27400
+      },
+      {
+        "img": "copa-fr.webp",
+        "n": "Copa 220cc Fru/Ame Sin TACC x12",
+        "p": 27400
+      },
+      {
+        "img": "copa-ch.webp",
+        "n": "Copa 220cc Cho/Ddl Sin TACC x12",
+        "p": 27400
+      },
+      {
+        "img": "cono-ddl.webp",
+        "n": "Cono Tu Dulce de Leche x14",
+        "p": 31300
+      },
+      {
+        "img": "cono-ame.webp",
+        "n": "Cono Tu Americana x14",
+        "p": 31300
+      }
+    ],
+    "o": 4,
+    "t": "Copitas y Conos"
+  },
+  "mayo_palito_sei_bom": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "seibom-cookie.webp",
+        "n": "Sei Bom Cookies x16",
+        "p": 27900
+      },
+      {
+        "img": "seibom-blanco.webp",
+        "n": "Sei Bom Blanco x16",
+        "p": 27900
+      },
+      {
+        "img": "seibom-almendra.webp",
+        "n": "Sei Bom Almendras x16",
+        "p": 27900
+      }
+    ],
+    "o": 3,
+    "t": "Palito Sei Bom"
+  },
+  "mayo_palitos_de_agua_x36": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "palito-agua.webp",
+        "n": "Palito de Agua x36",
+        "opt": [
+          "Frutilla",
+          "Limón",
+          "Uva"
+        ],
+        "p": 23000,
+        "ss": false
+      },
+      {
+        "img": "palito-acido.webp",
+        "n": "Palito Extra Ácido x24",
+        "p": 20600
+      },
+      {
+        "img": "seitu-fan.webp",
+        "n": "Sei Tu Fan Naranja x24",
+        "p": 17700
+      },
+      {
+        "img": "piccole.webp",
+        "n": "Piccole x24",
+        "p": 17700
+      },
+      {
+        "img": "fruti-frozen.webp",
+        "n": "Fruti Frozen x24",
+        "p": 23400
+      }
+    ],
+    "o": 0,
+    "t": "Palitos de Agua"
+  },
+  "mayo_palitos_de_crema": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "giovi.webp",
+        "n": "Palito Giovi x24",
+        "opt": [
+          "Chocolate",
+          "Crema",
+          "Frutilla"
+        ],
+        "p": 19800
+      },
+      {
+        "img": "granizado-americana.webp",
+        "n": "Granizado Americana x24",
+        "p": 22700
+      },
+      {
+        "img": "dietetico-palito.webp",
+        "n": "Palito Dietetico Vai-Fru Sin TACC x24",
+        "p": 36000
+      },
+      {
+        "img": "bombon-helado.webp",
+        "n": "Bombón Helado x24",
+        "p": 27400
+      },
+      {
+        "img": "bombon-crocante.webp",
+        "n": "Bombón Crocante x24",
+        "p": 29000
+      },
+      {
+        "img": "frisky.webp",
+        "n": "Friski x24",
+        "p": 20600
+      },
+      {
+        "img": "carita.webp",
+        "n": "Palito Carita Sin TACC x20",
+        "opt": [
+          "Americana-Frutilla",
+          "Choco-Vainilla",
+          "Crema del Cielo-Americana"
+        ],
+        "p": 20600
+      }
+    ],
+    "o": 2,
+    "t": "Palitos de Crema"
+  },
+  "mayo_postres": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "escoces.webp",
+        "n": "Bombon Escoces x24",
+        "opt": [
+          "Clasico",
+          "Nevado",
+          "Pistacho"
+        ],
+        "p": 36800
+      },
+      {
+        "img": "caja-escoces.webp",
+        "n": "Bombon Escoces 6x8",
+        "opt": [
+          "Clasico",
+          "Nevado",
+          "Pistacho"
+        ],
+        "p": 76500
+      },
+      {
+        "img": "seichoc.webp",
+        "n": "Alfajor Seichoc x16",
+        "p": 29900
+      },
+      {
+        "img": "caja-seichoc.webp",
+        "n": "Alfajor Seichoc 6x8",
+        "p": 93000
+      },
+      {
+        "img": "alfajor-negro.webp",
+        "n": "Alfajor Helado x16",
+        "p": 24000
+      },
+      {
+        "img": "caja-alfajor.webp",
+        "n": "Alfajor Helado 6x8",
+        "opt": [
+          "Clasico",
+          "Nevado"
+        ],
+        "p": 73000
+      },
+      {
+        "img": "caja-minitorta.webp",
+        "n": "Minitorta Cookie 6x8",
+        "p": 76500
+      },
+      {
+        "img": "almendrado-ind.webp",
+        "n": "Almendrado x20",
+        "p": 25500
+      },
+      {
+        "img": "caja-almendrado.webp",
+        "n": "Almendrado 6x8",
+        "p": 76500
+      },
+      {
+        "img": "suizo-ind.webp",
+        "n": "Bombon Suizo x20",
+        "p": 27200
+      },
+      {
+        "img": "caja-suizo.webp",
+        "n": "Bombon Suizo 6x8",
+        "p": 68400
+      },
+      {
+        "img": "tricolor-ind.webp",
+        "n": "Tricolor x20",
+        "p": 25500
+      },
+      {
+        "img": "caja-tricolor.webp",
+        "n": "Tricolor 6x8",
+        "p": 62500
+      },
+      {
+        "img": "caja-dietetico.webp",
+        "n": "Tricolor Dietetico 8x6 Sin TACC",
+        "p": 97500
+      }
+    ],
+    "o": 5,
+    "t": "Postres"
+  },
+  "mayo_potes_especiales": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "pote-fr.webp",
+        "n": "Pote Sin TACC Ame/Fru x8",
+        "p": 52000
+      },
+      {
+        "img": "pote-ch.webp",
+        "n": "Pote Sin TACC Cho/Ddl x8",
+        "p": 52000
+      },
+      {
+        "img": "pote-limon.webp",
+        "n": "Pote Sin TACC Limón x8",
+        "p": 52000
+      },
+      {
+        "img": "pote-dietetico.webp",
+        "n": "Pote Cho/Vai Dietetico Sin TACC x12",
+        "p": 62000
+      },
+      {
+        "img": "pote-vegano.webp",
+        "n": "Pote Vegano Cho/Vai x6",
+        "p": 41000
+      }
+    ],
+    "o": 7,
+    "t": "Potes Especiales"
+  },
+  "mayo_tortas": {
+    "esMayorista": true,
+    "i": [
+      {
+        "img": "torta-bombon.webp",
+        "n": "Torta Bombón 800gr x6",
+        "p": 72000
+      },
+      {
+        "img": "torta-lemon-pie.webp",
+        "n": "Torta Lemon Pie 800gr x6",
+        "p": 72000
+      },
+      {
+        "img": "torta-cookies.webp",
+        "n": "Torta Cookies 800gr x6",
+        "p": 72000
+      },
+      {
+        "img": "torta-frutilla-ddl.webp",
+        "n": "Torta Frutilla y DDL 800gr x6",
+        "p": 72000
+      }
+    ],
+    "o": 8,
+    "t": "Tortas"
+  },
+  "postres": {
+    "i": [
+      {
+        "img": "escoces.webp",
+        "n": "Bombon Escoces",
+        "opt": [
+          "Clasico",
+          "Nevado",
+          "Pistacho"
+        ],
+        "p": 2200
+      },
+      {
+        "img": "seichoc.webp",
+        "n": "Alfajor Seichoc",
+        "p": 2400
+      },
+      {
+        "img": "alfajor-negro.webp",
+        "n": "Alfajor Helado ",
+        "p": 2100
+      },
+      {
+        "img": "almendrado-ind.webp",
+        "n": "Almendrado",
+        "p": 1900
+      },
+      {
+        "img": "suizo-ind.webp",
+        "n": "Bombon Suizo",
+        "p": 2000
+      },
+      {
+        "img": "tricolor-ind.webp",
+        "n": "Tricolor",
+        "p": 1900
+      }
+    ],
+    "o": 13,
+    "t": "Postres Individuales"
+  },
+  "postres_caja": {
+    "i": [
+      {
+        "img": "caja-escoces.webp",
+        "n": "Bombon Escoces x8",
+        "opt": [
+          "Clasico",
+          "Nevado",
+          "Pistacho"
+        ],
+        "p": 17000
+      },
+      {
+        "img": "caja-alfajor.webp",
+        "n": "Alfajor Helado x8",
+        "opt": [
+          "Clasico",
+          "Nevado"
+        ],
+        "p": 16000
+      },
+      {
+        "img": "caja-seichoc.webp",
+        "n": "Alfajor Seichoc x8",
+        "p": 18000
+      },
+      {
+        "img": "caja-minitorta.webp",
+        "n": "Minitorta Cookie x8",
+        "p": 17000
+      },
+      {
+        "img": "caja-suizo.webp",
+        "n": "Bombon Suizo x8",
+        "p": 15000
+      },
+      {
+        "img": "caja-tricolor.webp",
+        "n": "Tricolor x8",
+        "p": 14000
+      },
+      {
+        "img": "caja-almendrado.webp",
+        "n": "Almendrado x8",
+        "p": 14000
+      }
+    ],
+    "o": 14,
+    "t": "Postres por Caja"
+  },
+  "seibom": {
+    "i": [
+      {
+        "img": "seibom-dubai-x4.webp",
+        "n": "Sei Bom Dubai x4",
+        "p": 13000
+      },
+      {
+        "img": "seibom-dubai.webp",
+        "n": "Sei Bom Dubai ",
+        "p": 3500,
+        "ss": true
+      },
+      {
+        "img": "seibom-cookie.webp",
+        "n": "Sei Bom Cookies",
+        "p": 2600
+      },
+      {
+        "img": "seibom-blanco.webp",
+        "n": "Sei Bom Blanco",
+        "p": 2600
+      },
+      {
+        "img": "seibom-almendra.webp",
+        "n": "Sei Bom Almendras",
+        "p": 2600
+      }
+    ],
+    "o": 11,
+    "t": "Palito Sei Bom"
+  },
+  "tortas": {
+    "i": [
+      {
+        "img": "torta-bombon.webp",
+        "n": "Torta Bombón 800gr",
+        "p": 16500
+      },
+      {
+        "img": "torta-lemon-pie.webp",
+        "n": "Torta Lemon Pie 800gr",
+        "p": 16500
+      },
+      {
+        "img": "torta-cookies.webp",
+        "n": "Torta Cookies 800gr",
+        "p": 16500
+      },
+      {
+        "img": "torta-frutilla-ddl.webp",
+        "n": "Torta Frutilla y DDL 800gr",
+        "p": 16500
+      }
+    ],
+    "o": 17,
+    "t": "Tortas 800gr"
+  }
+}

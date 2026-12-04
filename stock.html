@@ -33,6 +33,30 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
+    <!-- PANTALLA DE BLOQUEO POR CONTRASEÑA -->
+    <div id="bloqueoAcceso" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center">
+            <div class="mx-auto w-12 h-12 rounded-xl bg-indigo-50 text-brand-600 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Acceso Restringido</h2>
+            <p class="text-xs text-slate-500 mt-1">Ingresá la contraseña para administrar el stock.</p>
+
+            <form id="formAccesoStock" onsubmit="validarAccesoStock(event)" class="mt-5 space-y-3 text-left">
+                <div>
+                    <label for="inputClaveStock" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Contraseña</label>
+                    <input type="password" id="inputClaveStock" required autocomplete="current-password" placeholder="Ingresá la clave..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                </div>
+                <p id="errorClaveStock" class="hidden text-xs font-medium text-rose-600">Contraseña incorrecta. Intentá nuevamente.</p>
+                <button type="submit" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors shadow-sm">
+                    Ingresar al Stock
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Barra de Navegación Superior -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -410,9 +434,50 @@
         });
 
         // ==========================================
+        // BLOQUEO DE ACCESO POR CONTRASEÑA
+        // ==========================================
+        const CLAVE_STOCK_REQUERIDA = "ezegasadmin";
+        const SESION_STOCK_KEY = "stockmaster_acceso_autorizado_v1";
+
+        function aplicarEstadoBloqueoStock() {
+            const autorizado = sessionStorage.getItem(SESION_STOCK_KEY) === "1";
+            const modalBloqueo = document.getElementById("bloqueoAcceso");
+            if (!modalBloqueo) return;
+
+            if (autorizado) {
+                modalBloqueo.classList.add("hidden");
+            } else {
+                modalBloqueo.classList.remove("hidden");
+                setTimeout(() => {
+                    const inputClave = document.getElementById("inputClaveStock");
+                    if (inputClave) inputClave.focus();
+                }, 50);
+            }
+        }
+
+        function validarAccesoStock(event) {
+            event.preventDefault();
+            const inputClave = document.getElementById("inputClaveStock");
+            const errorMsg = document.getElementById("errorClaveStock");
+            const valor = (inputClave.value || "").trim();
+
+            if (valor === CLAVE_STOCK_REQUERIDA) {
+                sessionStorage.setItem(SESION_STOCK_KEY, "1");
+                errorMsg.classList.add("hidden");
+                inputClave.value = "";
+                aplicarEstadoBloqueoStock();
+                mostrarToast("Acceso concedido");
+            } else {
+                errorMsg.classList.remove("hidden");
+                inputClave.select();
+            }
+        }
+
+        // ==========================================
         // INICIALIZACIÓN Y PERSISTENCIA
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
+            aplicarEstadoBloqueoStock();
             cargarDesdeLocalStorage();
             actualizarSelectCategorias();
             actualizarDashboard();
