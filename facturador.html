@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS & Facturación Cloud | Sei Tu</title>
+    <link rel="icon" type="image/png" href="factura.webp">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            html, body {
+                width: 72mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            body > :not(#modalVistaTicket) {
+                display: none !important;
+            }
+
+            #modalVistaTicket {
+                position: static !important;
+                display: block !important;
+                background: transparent !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+
+            #modalVistaTicket > div {
+                max-width: none !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #modalVistaTicket > div > div:first-child,
+            #modalVistaTicket > div > div:last-child {
+                display: none !important;
+            }
+
+            #modalVistaTicket > div > div:nth-child(2) {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+
+            #areaImpresionTicket {
+                position: static !important;
+                width: 72mm !important;
+                max-width: 72mm !important;
+                margin: 0 !important;
+                padding: 2mm 1mm !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11px !important;
+                line-height: 1.3 !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            #areaImpresionTicket.ticket-58mm {
+                width: 48mm !important;
+                max-width: 48mm !important;
+                font-size: 10px !important;
+            }
+
+            @page {
+                margin: 0;
+                size: auto;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- PANTALLA DE BLOQUEO POR CONTRASEÑA -->
+    <div id="bloqueoAcceso" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center">
+            <div class="mx-auto w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">Punto de Venta & Facturación</h2>
+            <p class="text-xs text-slate-500 mt-1">Ingresá la contraseña de administración para abrir caja.</p>
+            <form onsubmit="validarAccesoPOS(event)" class="mt-5 space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Contraseña</label>
+                    <input type="password" id="inputClavePOS" required placeholder="Ingresá la clave..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <p id="errorClavePOS" class="hidden text-xs font-medium text-rose-600">Contraseña incorrecta.</p>
+                <button type="submit" class="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors">
+                    Abrir Caja
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold text-slate-900">Caja & Facturación POS</h1>
+                        <span id="badgeEstadoArca" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">Fase 1: Modo Simulación / Interno</span>
+                    </div>
+                    <p id="subtituloPerfilActivo" class="text-xs text-slate-500">Cargando perfil fiscal...</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Selector rápido de Perfil Fiscal del Mes -->
+                <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                    <span class="text-xs font-semibold text-slate-600">Régimen Mes:</span>
+                    <select id="selectorPerfilRapido" onchange="cambiarPerfilActivo(this.value)" class="text-xs font-bold text-indigo-700 bg-transparent outline-none cursor-pointer">
+                        <option value="MONO">Monotributo (Fact. C)</option>
+                        <option value="RI">Resp. Inscripto (Fact. A/B)</option>
+                    </select>
+                </div>
+
+                <button id="btnAbrirCaja" onclick="abrirModalAperturaCaja()" class="px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-lg hover:bg-emerald-100 transition-colors">
+                    Abrir Caja
+                </button>
+
+                <button id="btnCerrarCaja" onclick="abrirModalCierreCaja()" class="px-3 py-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors">
+                    Cerrar Caja
+                </button>
+
+                <button onclick="abrirModalHistorial()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+                    Comprobantes (<span id="contadorComprobantes">0</span>)
+                </button>
+
+                <button onclick="abrirModalConfigFiscal()" class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+                    Config. Fiscal & Backend
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL: 2 COLUMNAS (CATÁLOGO + CARRITO DE CAJA) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- COLUMNA IZQUIERDA (7 cols): BUSCADOR Y PRODUCTOS DESDE FIREBASE -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="relative">
+                    <input type="text" id="buscadorProductosPOS" oninput="renderizarCatalogoPOS()" onkeydown="manejarEnterBuscador(event)" placeholder="Buscar por nombre, código SKU o presionar Enter para agregar el primero..." class="w-full pl-9 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+
+                <!-- Carga manual rápida (para ítems fuera de inventario) -->
+                <details class="text-xs text-slate-600">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-700 select-none">+ Agregar ítem libre / concepto manual (sin descontar stock)</summary>
+                    <form onsubmit="agregarItemManual(event)" class="mt-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2 border-t border-slate-100">
+                        <input type="text" id="manualDesc" required placeholder="Descripción (ej: Envío / Servicio)" class="sm:col-span-6 px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                        <input type="number" id="manualCant" min="1" value="1" required class="sm:col-span-2 px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none text-center">
+                        <input type="number" id="manualPrecio" min="0" step="0.01" required placeholder="Precio $" class="sm:col-span-2 px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                        <button type="submit" class="sm:col-span-2 py-1.5 bg-slate-800 text-white font-semibold rounded-lg hover:bg-slate-900">Sumar</button>
+                    </form>
+                </details>
+            </div>
+
+            <!-- Grilla de Productos Sincronizados con Barra Lateral de Categorías -->
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex-1 flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Catálogo Sincronizado (/inventario_abm)</h2>
+                    <span id="estadoConexionFirebase" class="text-xs font-medium text-emerald-600">● Conectado en vivo</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 flex-1 min-h-0">
+                    <!-- Barra lateral izquierda con botones de categorías -->
+                    <aside class="sm:w-44 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-200 pb-2.5 sm:pb-0 sm:pr-2.5">
+                        <p class="hidden sm:block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Categorías</p>
+                        <div id="barraCategoriasPOS" class="flex sm:flex-col gap-1.5 overflow-x-auto sm:overflow-y-auto sm:max-h-[515px] pr-0.5">
+                            <!-- Botones de categorías dinámicos -->
+                        </div>
+                    </aside>
+
+                    <!-- Productos filtrados -->
+                    <div class="flex-1 min-w-0">
+                        <div id="gridProductosPOS" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+                            <!-- Tarjetas de productos -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA (5 cols): TICKET EN CURSO Y DATOS FISCALES -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between flex-1">
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+                        <h2 class="text-sm font-bold text-slate-900">Comprobante en Curso</h2>
+                        <button onclick="vaciarTicket()" class="text-xs font-medium text-rose-600 hover:underline">Limpiar ticket</button>
+                    </div>
+
+                    <!-- Configuración del Comprobante y Medio de Pago -->
+                    <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Tipo Comprobante</label>
+                            <select id="tipoComprobantePOS" onchange="recalcularTotalesPOS()" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-md font-semibold text-slate-800 outline-none">
+                                <!-- Se llena según régimen activo -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Condición IVA Receptor</label>
+                            <select id="condicionReceptorPOS" onchange="actualizarCamposReceptor()" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-md text-slate-800 outline-none">
+                                <option value="CF">Consumidor Final</option>
+                                <option value="RI">IVA Responsable Inscripto</option>
+                                <option value="MT">Responsable Monotributo</option>
+                                <option value="EX">IVA Sujeto Exento</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Medio de Pago</label>
+                            <select id="medioPagoPOS" onchange="onCambiarMedioPago()" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-md font-semibold text-slate-800 outline-none">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Transferencia">Transferencia</option>
+                                <option value="QR">QR</option>
+                                <option value="PedidosYa">PedidosYa (+20% red. $50)</option>
+                                <option value="Tarjeta Débito">Tarjeta Débito</option>
+                                <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+                                <option value="Cuenta Corriente">Cuenta Corriente</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">Descuento Global (%)</label>
+                            <input type="number" id="descuentoGlobalPOS" min="0" max="100" value="0" oninput="recalcularTotalesPOS()" class="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-md outline-none">
+                        </div>
+                    </div>
+
+                    <div id="bannerPedidosYa" class="hidden px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800 flex items-center justify-between">
+                        <span>Tarifa PedidosYa activa (+20%, redondeo a $50)</span>
+                        <span>Sin comas</span>
+                    </div>
+
+                    <!-- Lista de Ítems Cargados -->
+                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                        <div class="max-h-64 overflow-y-auto divide-y divide-slate-100" id="listaItemsTicket">
+                            <div class="p-6 text-center text-xs text-slate-400">Agregá productos desde el catálogo para iniciar una venta.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Totales y Botones de Emisión -->
+                <div class="pt-4 mt-4 border-t border-slate-200 space-y-3">
+                    <div class="space-y-1 text-xs">
+                        <div class="flex justify-between text-slate-500">
+                            <span>Subtotal</span>
+                            <span id="lblSubtotalPOS">$ 0</span>
+                        </div>
+                        <div id="filaRecargoPOS" class="hidden flex justify-between text-rose-700 font-semibold">
+                            <span>Recargo PedidosYa (+20%, red. $50)</span>
+                            <span id="lblRecargoPOS">+ $ 0</span>
+                        </div>
+                        <div id="filaDescuentoPOS" class="hidden flex justify-between text-emerald-600">
+                            <span>Descuento aplicado</span>
+                            <span id="lblDescuentoPOS">- $ 0</span>
+                        </div>
+                        <div id="filaNetoPOS" class="hidden flex justify-between text-slate-600">
+                            <span>Importe Neto Gravado</span>
+                            <span id="lblNetoPOS">$ 0</span>
+                        </div>
+                        <div id="filaIvaPOS" class="hidden flex justify-between text-slate-600">
+                            <span>IVA (21%)</span>
+                            <span id="lblIvaPOS">$ 0</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg font-bold text-slate-900">TOTAL</span>
+                                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 px-2 py-1 rounded-md cursor-pointer select-none transition-colors">
+                                    <input type="checkbox" id="chkImprimirTicket" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                                    <span>Imprimir ticket</span>
+                                </label>
+                            </div>
+                            <span id="lblTotalPOS" class="text-lg font-bold text-slate-900">$ 0</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button type="button" onclick="procesarVenta(false)" class="py-3 px-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition-colors">
+                            Ticket Interno (Sin CAE)
+                        </button>
+                        <button type="button" onclick="procesarVenta(true)" class="py-3 px-3 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition-colors">
+                            Facturar e Imprimir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE CONFIGURACIÓN FISCAL Y BACKEND ARCA -->
+    <div id="modalConfigFiscal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-900">Configuración Fiscal (Monotributo / RI) & Backend ARCA</h3>
+                <button onclick="cerrarModalConfigFiscal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <form onsubmit="guardarConfigFiscal(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Perfil Monotributo -->
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                        <h4 class="font-bold text-indigo-700 uppercase">1. Perfil Monotributo (Factura C)</h4>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Razón Social / Nombre</label>
+                            <input type="text" id="cfgMonoNombre" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">CUIT (sin guiones)</label>
+                            <input type="text" id="cfgMonoCuit" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-0.5">Punto Venta WS</label>
+                                <input type="number" id="cfgMonoPtoVta" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-0.5">Ingresos Brutos</label>
+                                <input type="text" id="cfgMonoIIBB" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Domicilio Comercial</label>
+                            <input type="text" id="cfgMonoDomicilio" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Inicio de Actividades</label>
+                            <input type="text" id="cfgMonoInicio" placeholder="01/10/2025" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                    </div>
+
+                    <!-- Perfil Responsable Inscripto -->
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                        <h4 class="font-bold text-emerald-700 uppercase">2. Perfil Resp. Inscripto (Fact. A/B)</h4>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Razón Social / Empresa</label>
+                            <input type="text" id="cfgRiNombre" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">CUIT (sin guiones)</label>
+                            <input type="text" id="cfgRiCuit" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-0.5">Punto Venta WS</label>
+                                <input type="number" id="cfgRiPtoVta" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-0.5">Ingresos Brutos</label>
+                                <input type="text" id="cfgRiIIBB" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Domicilio Comercial</label>
+                            <input type="text" id="cfgRiDomicilio" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Inicio de Actividades</label>
+                            <input type="text" id="cfgRiInicio" placeholder="01/10/2025" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Configuración Ticketera y URL Backend Fase 2 -->
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <h4 class="font-bold text-slate-800 uppercase">3. Ticketera Térmica & Conexión Backend ARCA (Fase 2)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-0.5">Ancho Papel Térmico</label>
+                            <select id="cfgAnchoTicket" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md">
+                                <option value="80mm">80 mm (Estándar)</option>
+                                <option value="58mm">58 mm (Compacta)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-semibold text-slate-600 mb-0.5">URL Backend Fiscal en la Nube (Opcional en Fase 1)</label>
+                            <input type="url" id="cfgBackendUrl" placeholder="https://tu-backend-arca.onrender.com/api/facturar" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalConfigFiscal()" class="px-4 py-2 font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Guardar en Firebase</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE VISTA PREVIA E IMPRESIÓN TÉRMICA -->
+    <div id="modalVistaTicket" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-sm font-bold text-slate-900">Vista Previa Ticket Térmico</h3>
+                <button onclick="cerrarModalTicket()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+
+            <!-- Contenedor del Ticket Imprimible -->
+            <div class="p-5 overflow-y-auto bg-slate-200/70 flex justify-center">
+                <div id="areaImpresionTicket" class="bg-white text-black font-mono text-[11px] leading-snug p-4 shadow-md ticket-80mm">
+                    <!-- Se renderiza dinámicamente -->
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-100 flex justify-end gap-2 bg-white">
+                <button onclick="cerrarModalTicket()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg">Cerrar</button>
+                <button onclick="confirmarEImprimirTicket()" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg flex items-center gap-1.5">
+                    Imprimir Ticket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL DE COMPROBANTES -->
+    <div id="modalHistorial" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center gap-2">
+                <h3 class="text-base font-bold text-slate-900">Historial de Comprobantes Emitidos (ABM)</h3>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="abrirModalNuevoComprobanteAbm()" class="px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">+ Nuevo Comprobante</button>
+                    <button onclick="cerrarModalHistorial()" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-1">&times;</button>
+                </div>
+            </div>
+            <div class="p-4 max-h-[70vh] overflow-y-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                            <th class="py-2 px-3">Fecha</th>
+                            <th class="py-2 px-3">Comprobante</th>
+                            <th class="py-2 px-3">Pago</th>
+                            <th class="py-2 px-3">CAE / Estado</th>
+                            <th class="py-2 px-3 text-right">Total</th>
+                            <th class="py-2 px-3 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyHistorialComprobantes" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL APERTURA DE CAJA -->
+    <div id="modalAperturaCaja" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-900">Abrir Caja del Día</h3>
+                <button onclick="cerrarModalAperturaCaja()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <form onsubmit="confirmarAperturaCaja(event)" class="p-6 space-y-4 text-xs">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Efectivo Inicial en Caja ($)</label>
+                    <input type="number" id="inputEfectivoInicial" min="0" step="1" required placeholder="0" class="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Encargado / Turno (Opcional)</label>
+                    <input type="text" id="inputTurnoApertura" placeholder="Ej: Turno Tarde" class="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="cerrarModalAperturaCaja()" class="px-4 py-2 font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Confirmar Apertura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CIERRE DE CAJA (Z / ARQUEO DIARIO) -->
+    <div id="modalCierreCaja" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-base font-bold text-slate-900">Cierre de Caja & Arqueo Diario</h3>
+                <button onclick="cerrarModalCierreCaja()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <div id="resumenCierreCajaUI" class="p-6 space-y-3 max-h-[75vh] overflow-y-auto text-xs">
+                <!-- Se completa dinámicamente -->
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 flex justify-end gap-2 bg-slate-50">
+                <button type="button" onclick="cerrarModalCierreCaja()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg">Cancelar</button>
+                <button type="button" onclick="ejecutarCierreEImprimirTicket()" class="px-5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-lg">Cerrar Caja e Imprimir Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ABM COMPROBANTES (ALTA / EDICIÓN) -->
+    <div id="modalAbmComprobante" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="tituloModalAbmComprobante" class="text-base font-bold text-slate-900">Editar Comprobante</h3>
+                <button onclick="cerrarModalAbmComprobante()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+            </div>
+            <form onsubmit="guardarCambiosComprobante(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+                <input type="hidden" id="abmCompId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Medio de Pago</label>
+                        <select id="abmCompMedioPago" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="QR">QR</option>
+                            <option value="PedidosYa">PedidosYa</option>
+                            <option value="Tarjeta Débito">Tarjeta Débito</option>
+                            <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+                            <option value="Cuenta Corriente">Cuenta Corriente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Tipo Comprobante</label>
+                        <select id="abmCompTipo" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                            <option value="INTERNO">Ticket Interno</option>
+                            <option value="C">Factura C</option>
+                            <option value="B">Factura B</option>
+                            <option value="A">Factura A</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Número Comprobante</label>
+                        <input type="number" id="abmCompNumero" min="1" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Descuento ($)</label>
+                        <input type="number" id="abmCompDescuento" min="0" step="1" value="0" oninput="recalcularTotalesAbmComprobante()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg outline-none">
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-slate-700 uppercase text-[11px]">Ítems del comprobante</span>
+                        <button type="button" onclick="agregarFilaItemAbmComprobante()" class="px-2.5 py-1 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">+ Agregar ítem</button>
+                    </div>
+                    <div id="abmCompListaItems" class="space-y-2"></div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
+                    <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                        <input type="checkbox" id="abmCompAjustarStock" checked class="rounded border-amber-400">
+                        <span>Ajustar stock en /inventario_abm según diferencia de cantidades</span>
+                    </label>
+                    <p class="text-[11px] text-amber-800">Si aumentás cantidad en un producto con ID de inventario, descuenta la diferencia; si la bajás o eliminás el ítem, devuelve el stock.</p>
+                </div>
+
+                <div class="flex justify-between items-center pt-2 border-t border-slate-200">
+                    <div class="text-sm font-bold text-slate-900">
+                        Total recalculado: <span id="abmCompTotalPreview">$ 0</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="cerrarModalAbmComprobante()" class="px-4 py-2 font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg">Cancelar</button>
+                        <button type="submit" class="px-5 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Guardar Comprobante</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8bgdAF5FTboKh5Ub8Tz4KmkD1NO7n1fY",
+            authDomain: "seitu-27462.firebaseapp.com",
+            databaseURL: "https://seitu-27462-default-rtdb.firebaseio.com",
+            projectId: "seitu-27462",
+            storageBucket: "seitu-27462.firebasestorage.app",
+            messagingSenderId: "206657762604",
+            appId: "1:206657762604:web:a79b6404a9783e2b39a889",
+            measurementId: "G-F9QWCQ9VH0"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const refStock = db.ref('/inventario_abm');
+        const refConfigFiscal = db.ref('/config_fiscal');
+        const refComprobantes = db.ref('/comprobantes');
+        const refCajaActual = db.ref('/caja_actual');
+        const refCierresCaja = db.ref('/cierres_caja');
+
+        // ==========================================
+        // SEGURIDAD DE ACCESO
+        // ==========================================
+        const CLAVE_POS = "ezegasadmin";
+        const SESION_POS_KEY = "pos_acceso_autorizado_v1";
+
+        function verificarBloqueoPOS() {
+            const ok = sessionStorage.getItem(SESION_POS_KEY) === "1";
+            document.getElementById("bloqueoAcceso").classList.toggle("hidden", ok);
+        }
+
+        function validarAccesoPOS(e) {
+            e.preventDefault();
+            const val = document.getElementById("inputClavePOS").value.trim();
+            if (val === CLAVE_POS) {
+                sessionStorage.setItem(SESION_POS_KEY, "1");
+                document.getElementById("errorClavePOS").classList.add("hidden");
+                verificarBloqueoPOS();
+            } else {
+                document.getElementById("errorClavePOS").classList.remove("hidden");
+            }
+        }
+
+        // ==========================================
+        // ESTADO GLOBAL DEL POS
+        // ==========================================
+        let inventario = [];
+        let categoriaSeleccionadaPOS = "TODAS";
+        let carritoPOS = [];
+        let historialComprobantes = [];
+        let cajaActual = null;
+        let cierreCajaPendiente = null;
+        let configFiscal = {
+            perfilActivo: "MONO",
+            anchoTicket: "80mm",
+            backendUrl: "",
+            MONO: {
+                nombre: "SEI TU ITUZAINGO (MONOTRIBUTO)",
+                cuit: "20000000000",
+                ptoVta: 2,
+                iibb: "20000000000",
+                domicilio: "Fray Luis Beltrán 2004, Ituzaingó",
+                inicio: "01/10/2025",
+                condicionTexto: "Responsable Monotributo"
+            },
+            RI: {
+                nombre: "SEI TU ITUZAINGO S.R.L. (RESP. INSCRIPTO)",
+                cuit: "30000000000",
+                ptoVta: 3,
+                iibb: "30000000000",
+                domicilio: "Fray Luis Beltrán 2004, Ituzaingó",
+                inicio: "01/10/2025",
+                condicionTexto: "IVA Responsable Inscripto"
+            }
+        };
+
+        // ==========================================
+        // REGLA DE PRECIOS Y REDONDEO A $50 (PEDIDOSYA)
+        // ==========================================
+        const RECARGO_PEDIDOS_YA_PCT = 20;
+        const MULTIPLO_REDONDEO = 50;
+
+        function redondearA50(valor) {
+            const num = Number(valor) || 0;
+            if (num <= 0) return 0;
+            return Math.round(num / MULTIPLO_REDONDEO) * MULTIPLO_REDONDEO;
+        }
+
+        function esMedioPedidosYa(medioPago) {
+            const mp = medioPago !== undefined
+                ? medioPago
+                : (document.getElementById("medioPagoPOS")?.value || "");
+            return mp === "PedidosYa";
+        }
+
+        function obtenerPrecioEfectivoItem(precioBase, medioPago) {
+            const base = Number(precioBase) || 0;
+            if (!esMedioPedidosYa(medioPago)) return base;
+            return redondearA50(base * (1 + RECARGO_PEDIDOS_YA_PCT / 100));
+        }
+
+        const formatoARS = {
+            format(valor) {
+                const n = Math.round(Number(valor) || 0);
+                return "$ " + n.toLocaleString("es-AR");
+            }
+        };
+
+        // ==========================================
+        // INICIALIZACIÓN Y LISTENERS FIREBASE
+        // ==========================================
+        document.addEventListener("DOMContentLoaded", () => {
+            verificarBloqueoPOS();
+
+            // 1. Escuchar stock en vivo
+            refStock.on("value", (snap) => {
+                const data = snap.val();
+                inventario = data ? Object.values(data) : [];
+                actualizarCategoriasPOS();
+                renderizarCatalogoPOS();
+            });
+
+            // 2. Escuchar configuración fiscal
+            refConfigFiscal.on("value", (snap) => {
+                const data = snap.val();
+                if (data) {
+                    configFiscal = { ...configFiscal, ...data };
+                }
+                aplicarPerfilFiscalUI();
+            });
+
+            // 3. Escuchar comprobantes emitidos
+            refComprobantes.limitToLast(100).on("value", (snap) => {
+                const data = snap.val();
+                historialComprobantes = data ? Object.values(data).reverse() : [];
+                document.getElementById("contadorComprobantes").textContent = historialComprobantes.length;
+                renderizarHistorial();
+            });
+
+            // 4. Escuchar estado de caja actual
+            refCajaActual.on("value", (snap) => {
+                cajaActual = snap.val() || null;
+                actualizarEstadoBotonesCaja();
+            });
+        });
+
+        // ==========================================
+        // PERFIL FISCAL DINÁMICO (MONOTRIBUTO / RI)
+        // ==========================================
+        function cambiarPerfilActivo(nuevoPerfil) {
+            configFiscal.perfilActivo = nuevoPerfil;
+            refConfigFiscal.update({ perfilActivo: nuevoPerfil });
+            aplicarPerfilFiscalUI();
+        }
+
+        function aplicarPerfilFiscalUI() {
+            const modo = configFiscal.perfilActivo || "MONO";
+            const datos = configFiscal[modo];
+            document.getElementById("selectorPerfilRapido").value = modo;
+            document.getElementById("subtituloPerfilActivo").textContent =
+                `${datos.nombre} | CUIT: ${datos.cuit} | Pto. Vta: ${String(datos.ptoVta).padStart(4, '0')}`;
+
+            const selectComp = document.getElementById("tipoComprobantePOS");
+            if (modo === "MONO") {
+                selectComp.innerHTML = `<option value="11">Factura C (Cód. 11)</option>`;
+            } else {
+                selectComp.innerHTML = `
+                    <option value="6">Factura B (Cód. 06)</option>
+                    <option value="1">Factura A (Cód. 01)</option>
+                `;
+            }
+
+            const badge = document.getElementById("badgeEstadoArca");
+            if (configFiscal.backendUrl) {
+                badge.textContent = "Backend ARCA Conectado";
+                badge.className = "px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-100 text-emerald-800";
+            } else {
+                badge.textContent = "Fase 1: Simulación CAE (Sin Backend)";
+                badge.className = "px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800";
+            }
+
+            recalcularTotalesPOS();
+        }
+
+        function actualizarCamposReceptor() {
+            const cond = document.getElementById("condicionReceptorPOS").value;
+            const modo = configFiscal.perfilActivo;
+            const selectComp = document.getElementById("tipoComprobantePOS");
+
+            if (modo === "RI") {
+                selectComp.value = (cond === "RI" || cond === "MT") ? "1" : "6";
+            }
+            recalcularTotalesPOS();
+        }
+
+        function onCambiarMedioPago() {
+            const esPY = esMedioPedidosYa();
+            const banner = document.getElementById("bannerPedidosYa");
+            if (banner) banner.classList.toggle("hidden", !esPY);
+            renderizarCatalogoPOS();
+            renderizarTicketPOS();
+        }
+
+        // ==========================================
+        // BARRA LATERAL DE CATEGORÍAS Y CATÁLOGO POS
+        // ==========================================
+        function seleccionarCategoriaPOS(categoria) {
+            categoriaSeleccionadaPOS = categoria;
+            actualizarCategoriasPOS();
+            renderizarCatalogoPOS();
+        }
+
+        function actualizarCategoriasPOS() {
+            const contenedor = document.getElementById("barraCategoriasPOS");
+            if (!contenedor) return;
+
+            const conteoPorCat = {};
+            inventario.forEach(p => {
+                const c = (p.categoria || "").trim();
+                if (c) {
+                    conteoPorCat[c] = (conteoPorCat[c] || 0) + 1;
+                }
+            });
+
+            const cats = Object.keys(conteoPorCat).sort((a, b) => a.localeCompare(b, "es"));
+            if (categoriaSeleccionadaPOS !== "TODAS" && !cats.includes(categoriaSeleccionadaPOS)) {
+                categoriaSeleccionadaPOS = "TODAS";
+            }
+
+            const opciones = [
+                { id: "TODAS", label: "Todas", count: inventario.length },
+                ...cats.map(c => ({ id: c, label: c, count: conteoPorCat[c] }))
+            ];
+
+            contenedor.innerHTML = "";
+            opciones.forEach(op => {
+                const activa = categoriaSeleccionadaPOS === op.id;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.onclick = () => seleccionarCategoriaPOS(op.id);
+                btn.className = `shrink-0 sm:w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-between gap-2 border ${
+                    activa
+                        ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-700"
+                }`;
+                btn.innerHTML = `
+                    <span class="truncate">${op.label}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        activa ? "bg-indigo-500 text-white" : "bg-slate-200/80 text-slate-600"
+                    }">${op.count}</span>
+                `;
+                contenedor.appendChild(btn);
+            });
+        }
+
+        function obtenerFiltradosPOS() {
+            const q = document.getElementById("buscadorProductosPOS").value.trim().toLowerCase();
+            const cat = categoriaSeleccionadaPOS;
+            return inventario.filter(p => {
+                const matchTxt = (p.nombre || "").toLowerCase().includes(q) || (p.codigo || "").toLowerCase().includes(q);
+                const matchCat = cat === "TODAS" || (p.categoria || "").trim() === cat;
+                return matchTxt && matchCat;
+            });
+        }
+
+        function renderizarCatalogoPOS() {
+            const grid = document.getElementById("gridProductosPOS");
+            const lista = obtenerFiltradosPOS();
+            const esPY = esMedioPedidosYa();
+            grid.innerHTML = "";
+
+            if (lista.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">No se encontraron productos en esta categoría o búsqueda.</div>`;
+                return;
+            }
+
+            lista.forEach(prod => {
+                const esIlimitado = prod.ilimitado === true;
+                const sinStock = !esIlimitado && Number(prod.stock) <= 0;
+                const precioMostrar = obtenerPrecioEfectivoItem(prod.precio);
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.disabled = sinStock;
+                btn.onclick = () => agregarProductoAlTicket(prod);
+                btn.className = `text-left p-3 rounded-xl border transition-all flex flex-col justify-between ${
+                    sinStock
+                        ? "bg-slate-50 border-slate-200 opacity-50 cursor-not-allowed"
+                        : "bg-white border-slate-200 hover:border-indigo-400 hover:shadow-sm active:scale-[0.99]"
+                }`;
+                const badgeStockHTML = esIlimitado
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">∞ Ilimitado</span>`
+                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        sinStock ? "bg-rose-100 text-rose-700" : "bg-emerald-50 text-emerald-700"
+                    }">Stock: ${prod.stock}</span>`;
+                btn.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="font-mono text-[10px] font-semibold text-slate-400">${prod.codigo || "S/C"}</span>
+                            ${badgeStockHTML}
+                        </div>
+                        <p class="text-xs font-semibold text-slate-800 mt-1 line-clamp-2">${prod.nombre}</p>
+                    </div>
+                    <div class="mt-2 flex items-baseline justify-between gap-1">
+                        <p class="text-sm font-bold ${esPY ? "text-rose-700" : "text-indigo-700"}">${formatoARS.format(precioMostrar)}</p>
+                        ${esPY ? `<span class="text-[10px] text-slate-400 line-through">${formatoARS.format(prod.precio)}</span>` : ""}
+                    </div>
+                `;
+                grid.appendChild(btn);
+            });
+        }
+
+        function manejarEnterBuscador(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const lista = obtenerFiltradosPOS().filter(p => p.ilimitado === true || Number(p.stock) > 0);
+                if (lista.length > 0) {
+                    agregarProductoAlTicket(lista[0]);
+                    document.getElementById("buscadorProductosPOS").select();
+                }
+            }
+        }
+
+        function agregarProductoAlTicket(prod) {
+            const existente = carritoPOS.find(item => item.id === prod.id && !item.esManual);
+            const cantActual = existente ? existente.cantidad : 0;
+
+            if (prod.ilimitado !== true && cantActual + 1 > Number(prod.stock)) {
+                alert(`Stock insuficiente para "${prod.nombre}". Disponible: ${prod.stock}`);
+                return;
+            }
+
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carritoPOS.push({
+                    id: prod.id,
+                    codigo: prod.codigo || "SKU",
+                    nombre: prod.nombre,
+                    precioBase: Number(prod.precio),
+                    precio: Number(prod.precio),
+                    cantidad: 1,
+                    alicuotaIva: 21,
+                    esManual: false
+                });
+            }
+            renderizarTicketPOS();
+        }
+
+        function agregarItemManual(e) {
+            e.preventDefault();
+            const desc = document.getElementById("manualDesc").value.trim();
+            const cant = parseInt(document.getElementById("manualCant").value, 10) || 1;
+            const precio = parseFloat(document.getElementById("manualPrecio").value) || 0;
+
+            carritoPOS.push({
+                id: "MANUAL-" + Date.now(),
+                codigo: "MANUAL",
+                nombre: desc,
+                precioBase: precio,
+                precio,
+                cantidad: cant,
+                alicuotaIva: 21,
+                esManual: true
+            });
+
+            e.target.reset();
+            document.getElementById("manualCant").value = 1;
+            renderizarTicketPOS();
+        }
+
+        function cambiarCantidadItemPOS(index, delta) {
+            const item = carritoPOS[index];
+            if (!item) return;
+
+            const nueva = item.cantidad + delta;
+            if (nueva <= 0) {
+                carritoPOS.splice(index, 1);
+            } else {
+                if (!item.esManual) {
+                    const prodInv = inventario.find(p => p.id === item.id);
+                    if (prodInv && prodInv.ilimitado !== true && nueva > Number(prodInv.stock)) {
+                        alert(`Stock máximo alcanzado (${prodInv.stock} u.)`);
+                        return;
+                    }
+                }
+                item.cantidad = nueva;
+            }
+            renderizarTicketPOS();
+        }
+
+        function vaciarTicket() {
+            carritoPOS = [];
+            document.getElementById("descuentoGlobalPOS").value = 0;
+            renderizarTicketPOS();
+        }
+
+        function renderizarTicketPOS() {
+            const cont = document.getElementById("listaItemsTicket");
+            if (carritoPOS.length === 0) {
+                cont.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">Agregá productos desde el catálogo para iniciar una venta.</div>`;
+                recalcularTotalesPOS();
+                return;
+            }
+
+            cont.innerHTML = "";
+            carritoPOS.forEach((item, idx) => {
+                const precioUnitEfectivo = obtenerPrecioEfectivoItem(item.precioBase ?? item.precio);
+                const sub = precioUnitEfectivo * item.cantidad;
+                const row = document.createElement("div");
+                row.className = "p-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50";
+                row.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-slate-800 truncate">${item.nombre}</p>
+                        <p class="text-[11px] text-slate-400">${formatoARS.format(precioUnitEfectivo)} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <button type="button" onclick="cambiarCantidadItemPOS(${idx}, -1)" class="w-6 h-6 rounded border border-slate-300 font-bold hover:bg-slate-100">-</button>
+                        <span class="w-6 text-center font-bold">${item.cantidad}</span>
+                        <button type="button" onclick="cambiarCantidadItemPOS(${idx}, 1)" class="w-6 h-6 rounded border border-slate-300 font-bold hover:bg-slate-100">+</button>
+                    </div>
+                    <div class="w-20 text-right font-bold text-slate-900">${formatoARS.format(sub)}</div>
+                `;
+                cont.appendChild(row);
+            });
+
+            recalcularTotalesPOS();
+        }
+
+        function calcularDesgloseFiscal() {
+            const esPY = esMedioPedidosYa();
+            const subtotalBase = carritoPOS.reduce((acc, it) => acc + ((Number(it.precioBase ?? it.precio) || 0) * it.cantidad), 0);
+            const subtotalEfectivo = carritoPOS.reduce((acc, it) => {
+                const pu = obtenerPrecioEfectivoItem(it.precioBase ?? it.precio);
+                return acc + (pu * it.cantidad);
+            }, 0);
+
+            const recargoPedidosYa = esPY ? Math.max(0, subtotalEfectivo - subtotalBase) : 0;
+
+            const descPct = Math.min(100, Math.max(0, parseFloat(document.getElementById("descuentoGlobalPOS").value) || 0));
+            const descuentoCrudo = subtotalEfectivo * (descPct / 100);
+            const descuento = esPY ? redondearA50(descuentoCrudo) : Math.round(descuentoCrudo);
+            const total = Math.max(0, esPY ? redondearA50(subtotalEfectivo - descuento) : Math.round(subtotalEfectivo - descuento));
+
+            const modo = configFiscal.perfilActivo;
+            const tipoComp = document.getElementById("tipoComprobantePOS").value;
+
+            let neto = total;
+            let iva = 0;
+            if (modo === "RI") {
+                neto = Math.round(total / 1.21);
+                iva = total - neto;
+            }
+
+            return {
+                subtotalBase,
+                subtotal: subtotalEfectivo,
+                recargoPedidosYa,
+                descPct,
+                descuento,
+                neto,
+                iva,
+                total,
+                modo,
+                tipoComp,
+                esPedidosYa: esPY
+            };
+        }
+
+        function recalcularTotalesPOS() {
+            const calc = calcularDesgloseFiscal();
+            document.getElementById("lblSubtotalPOS").textContent = formatoARS.format(calc.subtotalBase);
+
+            const filaRecargo = document.getElementById("filaRecargoPOS");
+            if (filaRecargo) {
+                filaRecargo.classList.toggle("hidden", !calc.esPedidosYa || calc.recargoPedidosYa <= 0);
+                document.getElementById("lblRecargoPOS").textContent = `+ ${formatoARS.format(calc.recargoPedidosYa)}`;
+            }
+
+            const filaDesc = document.getElementById("filaDescuentoPOS");
+            filaDesc.classList.toggle("hidden", calc.descuento <= 0);
+            document.getElementById("lblDescuentoPOS").textContent = `- ${formatoARS.format(calc.descuento)}`;
+
+            const mostrarIva = (calc.modo === "RI" && calc.tipoComp === "1");
+            document.getElementById("filaNetoPOS").classList.toggle("hidden", !mostrarIva);
+            document.getElementById("filaIvaPOS").classList.toggle("hidden", !mostrarIva);
+            document.getElementById("lblNetoPOS").textContent = formatoARS.format(calc.neto);
+            document.getElementById("lblIvaPOS").textContent = formatoARS.format(calc.iva);
+
+            document.getElementById("lblTotalPOS").textContent = formatoARS.format(calc.total);
+        }
+
+        // ==========================================
+        // EMISIÓN DE COMPROBANTE + DESCUENTO DE STOCK
+        // ==========================================
+        let comprobantePendiente = null;
+
+        async function guardarComprobanteYDescontarStock(payloadVenta) {
+            await descontarStockTransaccional(payloadVenta.items);
+
+            const datosAGuardar = { ...payloadVenta };
+            delete datosAGuardar._guardado;
+
+            const nuevoRef = refComprobantes.push();
+            datosAGuardar.id = nuevoRef.key;
+            await nuevoRef.set(datosAGuardar);
+
+            vaciarTicket();
+        }
+
+        async function procesarVenta(conFacturaElectronica) {
+            if (carritoPOS.length === 0) {
+                alert("El ticket está vacío.");
+                return;
+            }
+
+            const debeImprimir = document.getElementById("chkImprimirTicket")?.checked !== false;
+            const calc = calcularDesgloseFiscal();
+            const emisor = configFiscal[calc.modo];
+            const condReceptor = document.getElementById("condicionReceptorPOS").value;
+            const docReceptor = "0";
+            const nombreReceptor = "Consumidor Final";
+            const medioPago = document.getElementById("medioPagoPOS").value;
+
+            const itemsConPrecioFinal = carritoPOS.map(i => {
+                const base = Number(i.precioBase ?? i.precio) || 0;
+                const precioFinal = obtenerPrecioEfectivoItem(base, medioPago);
+                return {
+                    ...i,
+                    precioBase: base,
+                    precio: precioFinal
+                };
+            });
+
+            const payloadVenta = {
+                fecha: new Date().toISOString(),
+                regimen: calc.modo,
+                emisor,
+                comprobante: {
+                    tipoCodigo: parseInt(calc.tipoComp, 10),
+                    letra: calc.tipoComp === "1" ? "A" : (calc.tipoComp === "6" ? "B" : "C"),
+                    puntoVenta: Number(emisor.ptoVta),
+                    numero: historialComprobantes.length + 1
+                },
+                receptor: {
+                    condicionIva: condReceptor,
+                    documento: docReceptor,
+                    nombre: nombreReceptor
+                },
+                medioPago,
+                items: itemsConPrecioFinal,
+                totales: {
+                    subtotalBase: Math.round(calc.subtotalBase),
+                    recargoPedidosYa: Math.round(calc.recargoPedidosYa),
+                    subtotal: Math.round(calc.subtotal),
+                    descuento: Math.round(calc.descuento),
+                    netoGravado: Math.round(calc.neto),
+                    iva21: Math.round(calc.iva),
+                    total: Math.round(calc.total)
+                },
+                fiscal: {
+                    esFiscal: conFacturaElectronica,
+                    modo: configFiscal.backendUrl ? "PRODUCCION_BACKEND" : "SIMULACION_FASE_1",
+                    cae: conFacturaElectronica ? String(Math.floor(74000000000000 + Math.random() * 999999999999)) : null,
+                    caeVto: conFacturaElectronica ? obtenerFechaVtoCAE() : null
+                }
+            };
+
+            if (conFacturaElectronica && configFiscal.backendUrl) {
+                try {
+                    const resp = await fetch(configFiscal.backendUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payloadVenta)
+                    });
+                    if (!resp.ok) throw new Error("Error en servidor ARCA");
+                    const resArca = await resp.json();
+                    payloadVenta.comprobante.numero = resArca.numero;
+                    payloadVenta.fiscal.cae = resArca.cae;
+                    payloadVenta.fiscal.caeVto = resArca.caeVto;
+                    payloadVenta.fiscal.modo = "ARCA_AUTORIZADO";
+                } catch (err) {
+                    alert("No se pudo autorizar en ARCA: " + err.message);
+                    return;
+                }
+            }
+
+            if (!debeImprimir) {
+                await guardarComprobanteYDescontarStock(payloadVenta);
+                return;
+            }
+
+            comprobantePendiente = payloadVenta;
+            mostrarVistaTicketTermico(payloadVenta);
+        }
+
+        async function confirmarEImprimirTicket() {
+            if (comprobantePendiente && !comprobantePendiente._guardado) {
+                comprobantePendiente._guardado = true;
+                const datos = comprobantePendiente;
+                comprobantePendiente = null;
+                await guardarComprobanteYDescontarStock(datos);
+            }
+
+            window.print();
+        }
+
+        async function descontarStockTransaccional(itemsVendidos) {
+            const snap = await refStock.once("value");
+            const data = snap.val();
+            if (!data) return;
+
+            if (Array.isArray(data)) {
+                const listaActual = [...data];
+                itemsVendidos.forEach((item) => {
+                    if (item.esManual) return;
+                    const idx = listaActual.findIndex((p) => p && p.id === item.id);
+                    if (idx !== -1) {
+                        if (listaActual[idx].ilimitado === true) return;
+                        const actual = Number(listaActual[idx].stock) || 0;
+                        listaActual[idx] = {
+                            ...listaActual[idx],
+                            stock: Math.max(0, actual - (Number(item.cantidad) || 0))
+                        };
+                    }
+                });
+                await refStock.set(listaActual);
+                return;
+            }
+
+            const updates = {};
+            itemsVendidos.forEach((item) => {
+                if (item.esManual) return;
+                for (const [key, prod] of Object.entries(data)) {
+                    if (prod && prod.id === item.id) {
+                        if (prod.ilimitado === true) return;
+                        const actual = Number(prod.stock) || 0;
+                        const nuevoStock = Math.max(0, actual - (Number(item.cantidad) || 0));
+                        updates[`/${key}/stock`] = nuevoStock;
+                    }
+                }
+            });
+
+            if (Object.keys(updates).length > 0) {
+                await refStock.update(updates);
+            }
+        }
+
+        function obtenerFechaVtoCAE() {
+            const d = new Date();
+            d.setDate(d.getDate() + 10);
+            return d.toLocaleDateString("es-AR");
+        }
+
+        // ==========================================
+        // RENDERIZADO TICKET TÉRMICO + QR OFICIAL ARCA
+        // ==========================================
+        function generarUrlQrArca(comp) {
+            const fechaISO = comp.fecha.slice(0, 10);
+            const docNum = String(comp.receptor?.documento || "0").replace(/\D/g, "");
+            const datosQr = {
+                ver: 1,
+                fecha: fechaISO,
+                cuit: Number(String(comp.emisor.cuit).replace(/\D/g, "")) || 20000000000,
+                ptoVta: Number(comp.comprobante.puntoVenta),
+                tipoCmp: Number(comp.comprobante.tipoCodigo),
+                nroCmp: Number(comp.comprobante.numero),
+                importe: Number(comp.totales.total),
+                moneda: "PES",
+                ctz: 1,
+                tipoDocRec: docNum.length === 11 ? 80 : 99,
+                nroDocRec: Number(docNum) || 0,
+                tipoCodAut: "E",
+                codAut: Number(comp.fiscal.cae) || 0
+            };
+            const base64 = btoa(JSON.stringify(datosQr));
+            return `https://www.arca.gob.ar/fe/qr/?p=${base64}`;
+        }
+
+        function mostrarVistaTicketTermico(comp) {
+            const area = document.getElementById("areaImpresionTicket");
+            area.className = `bg-white text-black font-mono text-[11px] leading-snug p-4 shadow-md ${
+                configFiscal.anchoTicket === "58mm" ? "ticket-58mm" : "ticket-80mm"
+            }`;
+
+            const ptoStr = String(comp.comprobante.puntoVenta).padStart(4, "0");
+            const nroStr = String(comp.comprobante.numero).padStart(8, "0");
+            const fechaStr = new Date(comp.fecha).toLocaleString("es-AR");
+
+            const itemsHTML = comp.items.map(it => `
+                <div class="flex justify-between gap-1 mt-1">
+                    <span class="flex-1">${it.cantidad}x ${it.nombre}</span>
+                    <span class="font-semibold">${formatoARS.format(it.precio * it.cantidad)}</span>
+                </div>
+            `).join("");
+
+            const bloqueIvaHTML = (comp.regimen === "RI" && comp.comprobante.letra === "A") ? `
+                <div class="flex justify-between"><span>Neto Gravado:</span><span>${formatoARS.format(comp.totales.netoGravado)}</span></div>
+                <div class="flex justify-between"><span>IVA 21%:</span><span>${formatoARS.format(comp.totales.iva21)}</span></div>
+            ` : "";
+
+            const bloqueFiscalHTML = comp.fiscal.esFiscal ? `
+                <div class="border-t border-dashed border-black pt-2 mt-2 text-center space-y-1">
+                    <p class="font-bold">CAE: ${comp.fiscal.cae}</p>
+                    <p>Vto. CAE: ${comp.fiscal.caeVto}</p>
+                    <div id="contenedorQrTicket" class="flex justify-center py-2"></div>
+                    <p class="text-[9px]">Comprobante Autorizado (${comp.fiscal.modo})</p>
+                </div>
+            ` : `
+                <div class="border-t border-dashed border-black pt-2 mt-2 text-center">
+                    <p class="font-bold">DOCUMENTO NO VÁLIDO COMO FACTURA</p>
+                    <p class="text-[9px]">Ticket Interno de Control</p>
+                </div>
+            `;
+
+            area.innerHTML = `
+                <div class="text-center border-b border-dashed border-black pb-2 space-y-0.5">
+                    <p class="font-bold text-xs uppercase">${comp.emisor.nombre}</p>
+                    <p>CUIT: ${comp.emisor.cuit}</p>
+                    <p>IIBB: ${comp.emisor.iibb || comp.emisor.cuit}</p>
+                    <p>${comp.emisor.domicilio || ""}</p>
+                    <p>${comp.emisor.condicionTexto}</p>
+                </div>
+
+                <div class="border-b border-dashed border-black py-2 text-center">
+                    <p class="font-bold text-xs">${
+                        comp.fiscal.esFiscal
+                            ? `FACTURA "${comp.comprobante.letra}" (Cód. ${String(comp.comprobante.tipoCodigo).padStart(2, "0")})`
+                            : "TICKET DE VENTA INTERNO"
+                    }</p>
+                    <p class="font-bold">N° ${ptoStr}-${nroStr}</p>
+                    <p class="text-[10px]">Fecha: ${fechaStr}</p>
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5 space-y-0.5">
+                    <p>Condición: Consumidor Final</p>
+                    <p>Pago: ${comp.medioPago}</p>
+                </div>
+
+                <div class="py-2 border-b border-dashed border-black">
+                    <div class="flex justify-between font-bold border-b border-black pb-1">
+                        <span>DETALLE</span>
+                        <span>IMPORTE</span>
+                    </div>
+                    ${itemsHTML}
+                </div>
+
+                <div class="pt-2 space-y-0.5">
+                    ${comp.totales.descuento > 0 ? `<div class="flex justify-between"><span>Descuento:</span><span>-${formatoARS.format(comp.totales.descuento)}</span></div>` : ""}
+                    ${bloqueIvaHTML}
+                    <div class="flex justify-between font-bold text-sm pt-1">
+                        <span>TOTAL:</span>
+                        <span>${formatoARS.format(comp.totales.total)}</span>
+                    </div>
+                </div>
+
+                ${bloqueFiscalHTML}
+            `;
+
+            if (comp.fiscal.esFiscal) {
+                const qrDiv = document.getElementById("contenedorQrTicket");
+                new QRCode(qrDiv, {
+                    text: generarUrlQrArca(comp),
+                    width: 110,
+                    height: 110,
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            }
+
+            document.getElementById("modalVistaTicket").classList.remove("hidden");
+        }
+
+        function cerrarModalTicket() {
+            comprobantePendiente = null;
+            document.getElementById("modalVistaTicket").classList.add("hidden");
+        }
+
+        // ==========================================
+        // MODALES CONFIGURACIÓN E HISTORIAL
+        // ==========================================
+        function abrirModalConfigFiscal() {
+            document.getElementById("cfgMonoNombre").value = configFiscal.MONO.nombre;
+            document.getElementById("cfgMonoCuit").value = configFiscal.MONO.cuit;
+            document.getElementById("cfgMonoPtoVta").value = configFiscal.MONO.ptoVta;
+            document.getElementById("cfgMonoIIBB").value = configFiscal.MONO.iibb || "";
+            document.getElementById("cfgMonoDomicilio").value = configFiscal.MONO.domicilio || "";
+            document.getElementById("cfgMonoInicio").value = configFiscal.MONO.inicio || "";
+
+            document.getElementById("cfgRiNombre").value = configFiscal.RI.nombre;
+            document.getElementById("cfgRiCuit").value = configFiscal.RI.cuit;
+            document.getElementById("cfgRiPtoVta").value = configFiscal.RI.ptoVta;
+            document.getElementById("cfgRiIIBB").value = configFiscal.RI.iibb || "";
+            document.getElementById("cfgRiDomicilio").value = configFiscal.RI.domicilio || "";
+            document.getElementById("cfgRiInicio").value = configFiscal.RI.inicio || "";
+
+            document.getElementById("cfgAnchoTicket").value = configFiscal.anchoTicket || "80mm";
+            document.getElementById("cfgBackendUrl").value = configFiscal.backendUrl || "";
+
+            document.getElementById("modalConfigFiscal").classList.remove("hidden");
+        }
+
+        function cerrarModalConfigFiscal() {
+            document.getElementById("modalConfigFiscal").classList.add("hidden");
+        }
+
+        function guardarConfigFiscal(e) {
+            e.preventDefault();
+            configFiscal.MONO = {
+                ...configFiscal.MONO,
+                nombre: document.getElementById("cfgMonoNombre").value.trim(),
+                cuit: document.getElementById("cfgMonoCuit").value.trim(),
+                ptoVta: parseInt(document.getElementById("cfgMonoPtoVta").value, 10) || 1,
+                iibb: document.getElementById("cfgMonoIIBB").value.trim(),
+                domicilio: document.getElementById("cfgMonoDomicilio").value.trim(),
+                inicio: document.getElementById("cfgMonoInicio").value.trim()
+            };
+            configFiscal.RI = {
+                ...configFiscal.RI,
+                nombre: document.getElementById("cfgRiNombre").value.trim(),
+                cuit: document.getElementById("cfgRiCuit").value.trim(),
+                ptoVta: parseInt(document.getElementById("cfgRiPtoVta").value, 10) || 1,
+                iibb: document.getElementById("cfgRiIIBB").value.trim(),
+                domicilio: document.getElementById("cfgRiDomicilio").value.trim(),
+                inicio: document.getElementById("cfgRiInicio").value.trim()
+            };
+            configFiscal.anchoTicket = document.getElementById("cfgAnchoTicket").value;
+            configFiscal.backendUrl = document.getElementById("cfgBackendUrl").value.trim();
+
+            refConfigFiscal.set(configFiscal);
+            aplicarPerfilFiscalUI();
+            cerrarModalConfigFiscal();
+        }
+
+        function abrirModalHistorial() {
+            renderizarHistorial();
+            document.getElementById("modalHistorial").classList.remove("hidden");
+        }
+
+        function cerrarModalHistorial() {
+            document.getElementById("modalHistorial").classList.add("hidden");
+        }
+
+        function renderizarHistorial() {
+            const tbody = document.getElementById("tbodyHistorialComprobantes");
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            historialComprobantes.forEach((c, idx) => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-50";
+                const pto = String(c.comprobante?.puntoVenta || 1).padStart(4, "0");
+                const nro = String(c.comprobante?.numero || idx + 1).padStart(8, "0");
+                tr.innerHTML = `
+                    <td class="py-2 px-3">${new Date(c.fecha).toLocaleDateString("es-AR")}</td>
+                    <td class="py-2 px-3 font-semibold">${c.fiscal?.esFiscal ? `Fact. ${c.comprobante?.letra || ""}` : "Interno"} ${pto}-${nro}</td>
+                    <td class="py-2 px-3">${c.medioPago || "Efectivo"}</td>
+                    <td class="py-2 px-3 font-mono text-[11px]">${c.fiscal?.cae || "Sin CAE"}</td>
+                    <td class="py-2 px-3 text-right font-bold">${formatoARS.format(c.totales?.total || 0)}</td>
+                    <td class="py-2 px-3 text-right whitespace-nowrap space-x-2">
+                        <button onclick="reimprimirDesdeHistorial(${idx})" class="text-indigo-600 font-semibold hover:underline">Ticket</button>
+                        <button onclick="abrirModalEditarComprobante(${idx})" class="text-amber-700 font-semibold hover:underline">Editar</button>
+                        <button onclick="eliminarComprobanteHistorial(${idx})" class="text-rose-600 font-semibold hover:underline">Borrar</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function reimprimirDesdeHistorial(idx) {
+            const comp = historialComprobantes[idx];
+            if (comp) {
+                cerrarModalHistorial();
+                mostrarVistaTicketTermico(comp);
+            }
+        }
+
+        // ==========================================
+        // ABM DE COMPROBANTES (ALTA / EDICIÓN / BAJA)
+        // ==========================================
+        let itemsAbmEditando = [];
+
+        function abrirModalNuevoComprobanteAbm() {
+            const modo = configFiscal.perfilActivo || "MONO";
+            document.getElementById("tituloModalAbmComprobante").textContent = "Nuevo Comprobante (ABM)";
+            document.getElementById("abmCompId").value = "";
+            document.getElementById("abmCompMedioPago").value = "Efectivo";
+            document.getElementById("abmCompTipo").value = modo === "MONO" ? "C" : "B";
+            document.getElementById("abmCompNumero").value = historialComprobantes.length + 1;
+            document.getElementById("abmCompDescuento").value = 0;
+            document.getElementById("abmCompAjustarStock").checked = true;
+
+            itemsAbmEditando = [
+                { id: "MANUAL-" + Date.now(), nombre: "", cantidad: 1, precio: 0, esManual: true }
+            ];
+            renderizarFilasAbmComprobante();
+            document.getElementById("modalAbmComprobante").classList.remove("hidden");
+        }
+
+        function abrirModalEditarComprobante(idx) {
+            const comp = historialComprobantes[idx];
+            if (!comp) return;
+
+            document.getElementById("tituloModalAbmComprobante").textContent = `Editar Comprobante #${comp.comprobante?.numero || idx + 1}`;
+            document.getElementById("abmCompId").value = comp.id || "";
+            document.getElementById("abmCompMedioPago").value = comp.medioPago || "Efectivo";
+            document.getElementById("abmCompTipo").value = comp.fiscal?.esFiscal ? (comp.comprobante?.letra || "C") : "INTERNO";
+            document.getElementById("abmCompNumero").value = comp.comprobante?.numero || (idx + 1);
+            document.getElementById("abmCompDescuento").value = Number(comp.totales?.descuento) || 0;
+            document.getElementById("abmCompAjustarStock").checked = true;
+
+            itemsAbmEditando = (comp.items || []).map(it => ({ ...it }));
+            if (itemsAbmEditando.length === 0) {
+                itemsAbmEditando = [{ id: "MANUAL-" + Date.now(), nombre: "", cantidad: 1, precio: 0, esManual: true }];
+            }
+            renderizarFilasAbmComprobante();
+            document.getElementById("modalAbmComprobante").classList.remove("hidden");
+        }
+
+        function cerrarModalAbmComprobante() {
+            document.getElementById("modalAbmComprobante").classList.add("hidden");
+        }
+
+        function agregarFilaItemAbmComprobante() {
+            itemsAbmEditando.push({
+                id: "MANUAL-" + Date.now() + "-" + Math.random().toString(36).slice(2, 5),
+                nombre: "",
+                cantidad: 1,
+                precio: 0,
+                esManual: true
+            });
+            renderizarFilasAbmComprobante();
+        }
+
+        function eliminarFilaItemAbmComprobante(i) {
+            itemsAbmEditando.splice(i, 1);
+            if (itemsAbmEditando.length === 0) {
+                itemsAbmEditando.push({ id: "MANUAL-" + Date.now(), nombre: "", cantidad: 1, precio: 0, esManual: true });
+            }
+            renderizarFilasAbmComprobante();
+        }
+
+        function renderizarFilasAbmComprobante() {
+            const cont = document.getElementById("abmCompListaItems");
+            cont.innerHTML = "";
+            itemsAbmEditando.forEach((it, i) => {
+                const row = document.createElement("div");
+                row.className = "grid grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-slate-200";
+                row.innerHTML = `
+                    <input type="text" value="${it.nombre || ""}" placeholder="Descripción / Producto" oninput="itemsAbmEditando[${i}].nombre = this.value" class="col-span-6 px-2 py-1 border border-slate-300 rounded outline-none">
+                    <input type="number" min="1" value="${it.cantidad || 1}" oninput="itemsAbmEditando[${i}].cantidad = Math.max(1, parseInt(this.value, 10) || 1); recalcularTotalesAbmComprobante()" class="col-span-2 px-2 py-1 border border-slate-300 rounded text-center outline-none">
+                    <input type="number" min="0" step="1" value="${it.precio || 0}" oninput="itemsAbmEditando[${i}].precio = Math.max(0, parseFloat(this.value) || 0); recalcularTotalesAbmComprobante()" class="col-span-3 px-2 py-1 border border-slate-300 rounded outline-none">
+                    <button type="button" onclick="eliminarFilaItemAbmComprobante(${i})" class="col-span-1 text-rose-600 font-bold text-center hover:bg-rose-50 rounded py-1">&times;</button>
+                `;
+                cont.appendChild(row);
+            });
+            recalcularTotalesAbmComprobante();
+        }
+
+        function recalcularTotalesAbmComprobante() {
+            const subtotal = itemsAbmEditando.reduce((acc, it) => acc + ((Number(it.precio) || 0) * (Number(it.cantidad) || 0)), 0);
+            const desc = Math.max(0, parseFloat(document.getElementById("abmCompDescuento").value) || 0);
+            const total = Math.max(0, Math.round(subtotal - desc));
+            const lbl = document.getElementById("abmCompTotalPreview");
+            if (lbl) lbl.textContent = formatoARS.format(total);
+            return { subtotal, desc, total };
+        }
+
+        async function aplicarDiferenciaStockAbm(itemsAnteriores, itemsNuevos) {
+            const snap = await refStock.once("value");
+            const data = snap.val();
+            if (!data) return;
+
+            const listaActual = Array.isArray(data) ? data : Object.values(data);
+            const mapaAnterior = {};
+            (itemsAnteriores || []).forEach(it => {
+                if (!it.esManual && it.id) {
+                    mapaAnterior[it.id] = (mapaAnterior[it.id] || 0) + (Number(it.cantidad) || 0);
+                }
+            });
+
+            const mapaNuevo = {};
+            (itemsNuevos || []).forEach(it => {
+                if (!it.esManual && it.id) {
+                    mapaNuevo[it.id] = (mapaNuevo[it.id] || 0) + (Number(it.cantidad) || 0);
+                }
+            });
+
+            const todosIds = new Set([...Object.keys(mapaAnterior), ...Object.keys(mapaNuevo)]);
+            todosIds.forEach(id => {
+                const antes = mapaAnterior[id] || 0;
+                const ahora = mapaNuevo[id] || 0;
+                const diff = ahora - antes;
+                if (diff !== 0) {
+                    const prod = listaActual.find(p => p && p.id === id);
+                    if (prod && prod.ilimitado !== true) {
+                        prod.stock = Math.max(0, Number(prod.stock) - diff);
+                    }
+                }
+            });
+
+            await refStock.set(listaActual);
+        }
+
+        async function guardarCambiosComprobante(e) {
+            e.preventDefault();
+            const idExistente = document.getElementById("abmCompId").value.trim();
+            const original = idExistente ? historialComprobantes.find(c => c.id === idExistente) : null;
+
+            const itemsLimpios = itemsAbmEditando
+                .filter(it => (it.nombre || "").trim() !== "")
+                .map(it => ({
+                    ...it,
+                    nombre: it.nombre.trim(),
+                    cantidad: Math.max(1, Number(it.cantidad) || 1),
+                    precio: Math.max(0, Number(it.precio) || 0)
+                }));
+
+            if (itemsLimpios.length === 0) {
+                alert("Agregá al menos un ítem con descripción.");
+                return;
+            }
+
+            const { subtotal, desc, total } = recalcularTotalesAbmComprobante();
+            const tipoSel = document.getElementById("abmCompTipo").value;
+            const esFiscal = tipoSel !== "INTERNO";
+            const modo = original?.regimen || configFiscal.perfilActivo || "MONO";
+            const emisor = original?.emisor || configFiscal[modo];
+
+            let neto = total;
+            let iva = 0;
+            if (modo === "RI") {
+                neto = Math.round(total / 1.21);
+                iva = total - neto;
+            }
+
+            const payloadEditado = {
+                ...(original || {}),
+                id: idExistente || undefined,
+                fecha: original?.fecha || new Date().toISOString(),
+                editadoEn: new Date().toISOString(),
+                regimen: modo,
+                emisor,
+                comprobante: {
+                    ...(original?.comprobante || {}),
+                    letra: esFiscal ? tipoSel : (original?.comprobante?.letra || "C"),
+                    tipoCodigo: tipoSel === "A" ? 1 : (tipoSel === "B" ? 6 : 11),
+                    puntoVenta: Number(original?.comprobante?.puntoVenta || emisor.ptoVta || 1),
+                    numero: parseInt(document.getElementById("abmCompNumero").value, 10) || 1
+                },
+                receptor: {
+                    condicionIva: original?.receptor?.condicionIva || "CF",
+                    documento: "0",
+                    nombre: "Consumidor Final"
+                },
+                medioPago: document.getElementById("abmCompMedioPago").value,
+                items: itemsLimpios,
+                totales: {
+                    subtotal: Math.round(subtotal),
+                    descuento: Math.round(desc),
+                    netoGravado: Math.round(neto),
+                    iva21: Math.round(iva),
+                    total: Math.round(total)
+                },
+                fiscal: {
+                    ...(original?.fiscal || {}),
+                    esFiscal,
+                    modo: original?.fiscal?.modo || "SIMULACION_FASE_1",
+                    cae: esFiscal ? (original?.fiscal?.cae || String(Math.floor(74000000000000 + Math.random() * 999999999999))) : null,
+                    caeVto: esFiscal ? (original?.fiscal?.caeVto || obtenerFechaVtoCAE()) : null
+                }
+            };
+
+            if (document.getElementById("abmCompAjustarStock").checked) {
+                await aplicarDiferenciaStockAbm(original ? original.items : [], itemsLimpios);
+            }
+
+            if (idExistente) {
+                await refComprobantes.child(idExistente).set(payloadEditado);
+            } else {
+                const nuevoRef = refComprobantes.push();
+                payloadEditado.id = nuevoRef.key;
+                await nuevoRef.set(payloadEditado);
+            }
+
+            cerrarModalAbmComprobante();
+            renderizarHistorial();
+        }
+
+        async function eliminarComprobanteHistorial(idx) {
+            const comp = historialComprobantes[idx];
+            if (!comp) return;
+
+            const nro = String(comp.comprobante?.numero || idx + 1).padStart(8, "0");
+            if (!confirm(`¿Eliminar el comprobante N° ${nro}?`)) {
+                return;
+            }
+
+            const devolverStock = confirm("¿Querés devolver al stock de /inventario_abm los productos de este comprobante?");
+            if (devolverStock) {
+                await aplicarDiferenciaStockAbm(comp.items || [], []);
+            }
+
+            if (comp.id) {
+                await refComprobantes.child(comp.id).remove();
+            }
+        }
+
+        // ==========================================
+        // APERTURA Y CIERRE DE CAJA DIARIO
+        // ==========================================
+        function actualizarEstadoBotonesCaja() {
+            const btnAbrir = document.getElementById("btnAbrirCaja");
+            if (!btnAbrir) return;
+            if (cajaActual && cajaActual.abierta) {
+                btnAbrir.textContent = `Caja Abierta (${formatoARS.format(Number(cajaActual.efectivoInicial) || 0)})`;
+                btnAbrir.className = "px-3 py-2 text-xs font-semibold text-emerald-900 bg-emerald-100 border border-emerald-400 rounded-lg hover:bg-emerald-200 transition-colors";
+            } else {
+                btnAbrir.textContent = "Abrir Caja";
+                btnAbrir.className = "px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-lg hover:bg-emerald-100 transition-colors";
+            }
+        }
+
+        function abrirModalAperturaCaja() {
+            document.getElementById("inputEfectivoInicial").value = cajaActual && cajaActual.efectivoInicial ? cajaActual.efectivoInicial : "";
+            document.getElementById("inputTurnoApertura").value = cajaActual && cajaActual.turno ? cajaActual.turno : "";
+            document.getElementById("modalAperturaCaja").classList.remove("hidden");
+            document.getElementById("inputEfectivoInicial").focus();
+        }
+
+        function cerrarModalAperturaCaja() {
+            document.getElementById("modalAperturaCaja").classList.add("hidden");
+        }
+
+        async function confirmarAperturaCaja(e) {
+            e.preventDefault();
+            const efectivoInicial = Math.max(0, Math.round(parseFloat(document.getElementById("inputEfectivoInicial").value) || 0));
+            const turno = document.getElementById("inputTurnoApertura").value.trim() || "General";
+            const aperturaData = {
+                abierta: true,
+                fechaApertura: new Date().toISOString(),
+                efectivoInicial,
+                turno
+            };
+            await refCajaActual.set(aperturaData);
+            cajaActual = aperturaData;
+            actualizarEstadoBotonesCaja();
+            cerrarModalAperturaCaja();
+        }
+
+        function calcularDatosCierreCaja() {
+            const desdeISO = (cajaActual && cajaActual.abierta && cajaActual.fechaApertura)
+                ? cajaActual.fechaApertura
+                : new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
+
+            const desdeMs = new Date(desdeISO).getTime();
+            const comprobantesTurno = historialComprobantes.filter(c => new Date(c.fecha).getTime() >= desdeMs);
+
+            const efectivoInicial = (cajaActual && cajaActual.abierta) ? (Number(cajaActual.efectivoInicial) || 0) : 0;
+
+            const porMedioPago = {};
+            const porTipoComp = {};
+            const porProducto = {};
+            let totalVentas = 0;
+
+            comprobantesTurno.forEach(comp => {
+                const monto = Number(comp.totales?.total) || 0;
+                totalVentas += monto;
+
+                const mp = comp.medioPago || "Sin especificar";
+                porMedioPago[mp] = (porMedioPago[mp] || 0) + monto;
+
+                const etiquetaTipo = comp.fiscal?.esFiscal
+                    ? `Factura ${comp.comprobante?.letra || ""}`
+                    : "Ticket Interno";
+                if (!porTipoComp[etiquetaTipo]) {
+                    porTipoComp[etiquetaTipo] = { cantidad: 0, total: 0 };
+                }
+                porTipoComp[etiquetaTipo].cantidad += 1;
+                porTipoComp[etiquetaTipo].total += monto;
+
+                (comp.items || []).forEach(it => {
+                    const key = it.nombre || "Ítem";
+                    if (!porProducto[key]) {
+                        porProducto[key] = { cantidad: 0, total: 0 };
+                    }
+                    const cant = Number(it.cantidad) || 0;
+                    const sub = (Number(it.precio) || 0) * cant;
+                    porProducto[key].cantidad += cant;
+                    porProducto[key].total += sub;
+                });
+            });
+
+            const ventasEfectivo = porMedioPago["Efectivo"] || 0;
+            const efectivoEsperadoEnCaja = efectivoInicial + ventasEfectivo;
+
+            return {
+                fechaApertura: desdeISO,
+                fechaCierre: new Date().toISOString(),
+                turno: cajaActual?.turno || "General",
+                efectivoInicial: Math.round(efectivoInicial),
+                ventasEfectivo: Math.round(ventasEfectivo),
+                efectivoEsperadoEnCaja: Math.round(efectivoEsperadoEnCaja),
+                cantidadComprobantes: comprobantesTurno.length,
+                totalVentas: Math.round(totalVentas),
+                porMedioPago,
+                porTipoComp,
+                porProducto
+            };
+        }
+
+        function abrirModalCierreCaja() {
+            const datos = calcularDatosCierreCaja();
+            cierreCajaPendiente = datos;
+
+            const mediosHTML = Object.keys(datos.porMedioPago).length
+                ? Object.entries(datos.porMedioPago).map(([k, v]) => `<div class="flex justify-between"><span>${k}:</span><span class="font-semibold">${formatoARS.format(v)}</span></div>`).join("")
+                : `<p class="text-slate-400">Sin ventas registradas en este turno.</p>`;
+
+            const prodHTML = Object.keys(datos.porProducto).length
+                ? Object.entries(datos.porProducto).map(([nombre, info]) => `<div class="flex justify-between"><span>${info.cantidad}x ${nombre}</span><span class="font-semibold">${formatoARS.format(info.total)}</span></div>`).join("")
+                : `<p class="text-slate-400">Sin productos vendidos.</p>`;
+
+            document.getElementById("resumenCierreCajaUI").innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <p class="font-bold text-slate-800">Turno: ${datos.turno}</p>
+                    <p class="text-slate-500">Apertura: ${new Date(datos.fechaApertura).toLocaleString("es-AR")}</p>
+                    <p class="text-slate-500">Comprobantes emitidos: <strong class="text-slate-800">${datos.cantidadComprobantes}</strong></p>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                    <div class="flex justify-between"><span>Efectivo inicial:</span><span class="font-semibold">${formatoARS.format(datos.efectivoInicial)}</span></div>
+                    <div class="flex justify-between"><span>Ventas en efectivo:</span><span class="font-semibold">${formatoARS.format(datos.ventasEfectivo)}</span></div>
+                    <div class="flex justify-between text-sm font-bold text-emerald-900 pt-1 border-t border-emerald-200"><span>Efectivo esperado en caja:</span><span>${formatoARS.format(datos.efectivoEsperadoEnCaja)}</span></div>
+                </div>
+                <div class="p-3 rounded-xl border border-slate-200 space-y-1">
+                    <p class="font-bold text-slate-700 uppercase text-[11px]">Por medio de pago</p>
+                    ${mediosHTML}
+                </div>
+                <div class="p-3 rounded-xl border border-slate-200 space-y-1">
+                    <p class="font-bold text-slate-700 uppercase text-[11px]">Detalle de productos vendidos</p>
+                    <div class="max-h-40 overflow-y-auto space-y-1 pr-1">${prodHTML}</div>
+                </div>
+                <div class="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+                    <span>TOTAL FACTURADO / VENDIDO:</span>
+                    <span>${formatoARS.format(datos.totalVentas)}</span>
+                </div>
+            `;
+
+            document.getElementById("modalCierreCaja").classList.remove("hidden");
+        }
+
+        function cerrarModalCierreCaja() {
+            document.getElementById("modalCierreCaja").classList.add("hidden");
+        }
+
+        async function ejecutarCierreEImprimirTicket() {
+            const datos = cierreCajaPendiente || calcularDatosCierreCaja();
+            const nuevoCierreRef = refCierresCaja.push();
+            const registroCierre = { ...datos, id: nuevoCierreRef.key };
+            await nuevoCierreRef.set(registroCierre);
+
+            await refCajaActual.set({
+                abierta: false,
+                fechaApertura: null,
+                efectivoInicial: 0,
+                turno: null
+            });
+
+            cerrarModalCierreCaja();
+            mostrarTicketCierreTermico(registroCierre);
+            setTimeout(() => {
+                window.print();
+            }, 120);
+        }
+
+        function mostrarTicketCierreTermico(cierre) {
+            const modo = configFiscal.perfilActivo || "MONO";
+            const emisor = configFiscal[modo];
+            const area = document.getElementById("areaImpresionTicket");
+            area.className = `bg-white text-black font-mono text-[11px] leading-snug p-4 shadow-md ${
+                configFiscal.anchoTicket === "58mm" ? "ticket-58mm" : "ticket-80mm"
+            }`;
+
+            const pagosHTML = Object.keys(cierre.porMedioPago || {}).length
+                ? Object.entries(cierre.porMedioPago).map(([k, v]) => `
+                    <div class="flex justify-between"><span>${k}:</span><span class="font-semibold">${formatoARS.format(v)}</span></div>
+                `).join("")
+                : `<div class="flex justify-between"><span>Sin ventas:</span><span>${formatoARS.format(0)}</span></div>`;
+
+            const tiposHTML = Object.keys(cierre.porTipoComp || {}).length
+                ? Object.entries(cierre.porTipoComp).map(([k, info]) => `
+                    <div class="flex justify-between"><span>${k} (${info.cantidad}):</span><span class="font-semibold">${formatoARS.format(info.total)}</span></div>
+                `).join("")
+                : `<div class="flex justify-between"><span>Comprobantes (0):</span><span>${formatoARS.format(0)}</span></div>`;
+
+            const productosHTML = Object.keys(cierre.porProducto || {}).length
+                ? Object.entries(cierre.porProducto).map(([nombre, info]) => `
+                    <div class="flex justify-between gap-1 mt-1">
+                        <span class="flex-1">${info.cantidad}x ${nombre}</span>
+                        <span class="font-semibold">${formatoARS.format(info.total)}</span>
+                    </div>
+                `).join("")
+                : `<p class="mt-1">Sin productos vendidos en el turno.</p>`;
+
+            area.innerHTML = `
+                <div class="text-center border-b border-dashed border-black pb-2 space-y-0.5">
+                    <p class="font-bold text-xs uppercase">${emisor.nombre}</p>
+                    <p>CUIT: ${emisor.cuit}</p>
+                    <p class="font-bold text-xs pt-1">CIERRE DE CAJA DIARIO</p>
+                    <p class="text-[10px]">Turno: ${cierre.turno}</p>
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5 space-y-0.5 text-[10px]">
+                    <p>Apertura: ${new Date(cierre.fechaApertura).toLocaleString("es-AR")}</p>
+                    <p>Cierre:   ${new Date(cierre.fechaCierre).toLocaleString("es-AR")}</p>
+                    <p>Comprobantes: ${cierre.cantidadComprobantes}</p>
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5 space-y-0.5">
+                    <p class="font-bold">ARQUEO DE EFECTIVO</p>
+                    <div class="flex justify-between"><span>Efectivo Inicial:</span><span>${formatoARS.format(cierre.efectivoInicial)}</span></div>
+                    <div class="flex justify-between"><span>Ventas Efectivo:</span><span>${formatoARS.format(cierre.ventasEfectivo)}</span></div>
+                    <div class="flex justify-between font-bold border-t border-black pt-0.5 mt-0.5"><span>EFECTIVO ESPERADO:</span><span>${formatoARS.format(cierre.efectivoEsperadoEnCaja)}</span></div>
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5 space-y-0.5">
+                    <p class="font-bold">POR MEDIO DE PAGO</p>
+                    ${pagosHTML}
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5 space-y-0.5">
+                    <p class="font-bold">POR TIPO DE COMPROBANTE</p>
+                    ${tiposHTML}
+                </div>
+
+                <div class="border-b border-dashed border-black py-1.5">
+                    <p class="font-bold border-b border-black pb-0.5">DETALLE DE PRODUCTOS</p>
+                    ${productosHTML}
+                </div>
+
+                <div class="pt-2 text-center space-y-1">
+                    <div class="flex justify-between font-bold text-sm">
+                        <span>TOTAL VENDIDO:</span>
+                        <span>${formatoARS.format(cierre.totalVentas)}</span>
+                    </div>
+                    <p class="text-[9px] pt-1">Comprobante de Cierre Interno</p>
+                </div>
+            `;
+
+            document.getElementById("modalVistaTicket").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
