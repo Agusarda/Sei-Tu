@@ -2452,7 +2452,8 @@ window.onload = () => {
                 const nombreClave = (input.dataset.n || "").trim().toUpperCase();
                 const infoStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave) ? mapaStock[nombreClave] : null;
                 const stockDisp = infoStock ? infoStock.stock : Infinity;
-                const sinStockAhora = (input.dataset.ss === "true") || (infoStock && !infoStock.ilimitado && stockDisp <= 0);
+                const tieneControl = Boolean(infoStock && !infoStock.ilimitado);
+                const sinStockAhora = (input.dataset.ss === "true") || (tieneControl && stockDisp <= 0);
 
                 if (sinStockAhora) {
                     card.classList.add('sin-stock-card');
@@ -2465,6 +2466,7 @@ window.onload = () => {
                     }
                     if (parseInt(input.value) > 0) {
                         input.value = 0;
+                        input.setAttribute('value', '0');
                         const box = document.getElementById("box-" + input.id);
                         if (box) box.innerHTML = "";
                         delete seleccionesUsuario[input.id];
@@ -2475,6 +2477,7 @@ window.onload = () => {
                     if (badge && input.dataset.ss !== "true") badge.remove();
                     if (tieneControl && parseInt(input.value) > stockDisp) {
                         input.value = stockDisp;
+                        input.setAttribute('value', String(stockDisp));
                     }
 
                     const esSoloLocal = input.dataset.sl === "true";
