@@ -1140,13 +1140,13 @@
     </button>
 </div>
 
-<div class="modal-flyer" id="modal-flyer">
+<!--<div class="modal-flyer" id="modal-flyer">
     <div class="flyer-wrapper">
         <button class="btn-cerrar-flyer" onclick="cerrarFlyer()">×</button>
         <div class="badge-nuevo">¡NUEVO!</div>
         <img src="flyer.webp" alt="Promoción" class="flyer-img">
     </div>
-</div>
+</div>-->
 
 <div class="overlay" id="overlay" onclick="cerrarTodo()"></div>
 
@@ -2512,10 +2512,10 @@ function comenzarPedido(tipo) {
     modoEntregaGlobal = tipo;
     cerrarTodo();
 
-    if ((tipo === 'Delivery' || tipo === 'Retiro') && !flyerMostrado) {
-        abrirFlyer();
-        flyerMostrado = true; 
-    }
+    //if ((tipo === 'Delivery' || tipo === 'Retiro') && !flyerMostrado) {
+    //    abrirFlyer();
+    //    flyerMostrado = true; 
+    //}
 
     const inicio = document.getElementById('pantalla-inicio');
     const carrito = document.getElementById('carrito'); 
