@@ -1369,12 +1369,17 @@ async function cargarDatos() {
         const data = snapshot.val();
         
         if (data) {
-            // Cargar mapa de stock desde el ABM
+            // Cargar mapa de stock, precios e ilimitados desde el ABM
             mapaStock = {};
             if (data.inventario_abm) {
                 Object.values(data.inventario_abm).forEach(item => {
                     if (item && item.nombre) {
-                        mapaStock[item.nombre.trim().toUpperCase()] = Number(item.stock) || 0;
+                        const esIlimitado = item.ilimitado === true;
+                        mapaStock[item.nombre.trim().toUpperCase()] = {
+                            stock: esIlimitado ? Infinity : (Number(item.stock) || 0),
+                            ilimitado: esIlimitado,
+                            precio: (item.precio !== undefined && item.precio !== null && item.precio !== '') ? Number(item.precio) : null
+                        };
                     }
                 });
             }
@@ -1895,9 +1900,11 @@ function init() {
                 ${cat.i.map((p, idx) => {
                     const esSoloLocal = p.sl === true;
                     const nombreOriginal = p.n ? p.n.trim().toUpperCase() : "";
-                    const tieneControlStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreOriginal);
-                    const stockDisponible = tieneControlStock ? mapaStock[nombreOriginal] : Infinity;
-                    const esSinStock = (p.ss === true) || (tieneControlStock && stockDisponible <= 0);
+                    const infoStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreOriginal) ? mapaStock[nombreOriginal] : null;
+                    const precioSincronizado = (infoStock && typeof infoStock.precio === 'number' && !isNaN(infoStock.precio)) ? infoStock.precio : p.p;
+                    p.p = precioSincronizado;
+                    const stockDisponible = infoStock ? infoStock.stock : Infinity;
+                    const esSinStock = (p.ss === true) || (infoStock && !infoStock.ilimitado && stockDisponible <= 0);
                     
                     const esSinTacc = nombreOriginal.includes("SIN TACC");
                     const esVegano = nombreOriginal.includes("VEGANO");
@@ -1923,12 +1930,12 @@ function init() {
                             ${esSinStock ? `<div class="badge-sin-stock">Sin Stock</div>` : ''}
                             ${logoCormillotHtml}
         
-                            <h4>${nombreAMostrar}</h4>                             <p class="price">$${p.p}</p>
+                            <h4>${nombreAMostrar}</h4>                             <p class="price">$${precioSincronizado}</p>
 
                             <div class="control-cantidad">
                                 <button class="btn-qty" onclick="ajustarCant('${key}-${idx}', -1, '${key}',${idx})">-</button>
                                 <input type="number" value="0" class="cantidad" id="${key}-${idx}" 
-                                        data-n="${p.n}" data-p="${p.p}" data-sl="${esSoloLocal}" data-ss="${esSinStock}" readonly>
+                                        data-n="${p.n}" data-p="${precioSincronizado}" data-sl="${esSoloLocal}" data-ss="${esSinStock}" readonly>
                                 <button class="btn-qty" onclick="ajustarCant('${key}-${idx}', 1, '${key}',${idx})">+</button>
                             </div>
                             <div id="box-${key}-${idx}"></div> 
@@ -1947,7 +1954,8 @@ function ajustarCant(id, cambio, catKey, itemIdx) {
     if (!input) return;
 
     const nombreClave = (input.dataset.n || "").trim().toUpperCase();
-    const maxStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave) ? mapaStock[nombreClave] : Infinity;
+    const infoStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave) ? mapaStock[nombreClave] : null;
+    const maxStock = infoStock ? infoStock.stock : Infinity;
 
     let valor = parseInt(input.value) || 0;
     valor += cambio;
@@ -2403,19 +2411,48 @@ window.onload = () => {
         if (inv) {
             Object.values(inv).forEach(item => {
                 if (item && item.nombre) {
-                    mapaStock[item.nombre.trim().toUpperCase()] = Number(item.stock) || 0;
+                    const esIlimitado = item.ilimitado === true;
+                    mapaStock[item.nombre.trim().toUpperCase()] = {
+                        stock: esIlimitado ? Infinity : (Number(item.stock) || 0),
+                        ilimitado: esIlimitado,
+                        precio: (item.precio !== undefined && item.precio !== null && item.precio !== '') ? Number(item.precio) : null
+                    };
                 }
             });
         }
         if (Object.keys(completo).length > 0) {
+            let preciosCambiaron = false;
+            Object.keys(completo).forEach(catKey => {
+                const cat = completo[catKey];
+                if (!cat || !Array.isArray(cat.i)) return;
+                cat.i.forEach((prod, idx) => {
+                    const clave = (prod.n || "").trim().toUpperCase();
+                    const info = mapaStock[clave];
+                    if (info && typeof info.precio === 'number' && !isNaN(info.precio) && Number(prod.p) !== info.precio) {
+                        prod.p = info.precio;
+                        preciosCambiaron = true;
+                        const inp = document.getElementById(`${catKey}-${idx}`);
+                        if (inp) {
+                            inp.dataset.p = info.precio;
+                            const priceEl = inp.closest('.card')?.querySelector('.price');
+                            if (priceEl) priceEl.textContent = `$${info.precio}`;
+                        }
+                    }
+                });
+            });
+            if (preciosCambiaron) {
+                database.ref('/').update({ ...completo }).catch(err => console.error('Error sync precio a tienda:', err));
+                actualizar();
+            }
+
             // Actualizar estado sin-stock en las tarjetas existentes sin borrar selecciones válidas
             document.querySelectorAll('.card').forEach(card => {
                 const input = card.querySelector('.cantidad');
                 if (!input) return;
                 const nombreClave = (input.dataset.n || "").trim().toUpperCase();
-                const tieneControl = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave);
-                const stockDisp = tieneControl ? mapaStock[nombreClave] : Infinity;
-                const sinStockAhora = (input.dataset.ss === "true") || (tieneControl && stockDisp <= 0);
+                const infoStock = Object.prototype.hasOwnProperty.call(mapaStock, nombreClave) ? mapaStock[nombreClave] : null;
+                const stockDisp = infoStock ? infoStock.stock : Infinity;
+                const sinStockAhora = (input.dataset.ss === "true") || (infoStock && !infoStock.ilimitado && stockDisp <= 0);
 
                 if (sinStockAhora) {
                     card.classList.add('sin-stock-card');
@@ -2710,7 +2747,7 @@ function renderAdminDashboard() {
                             </div>
 
                             <input type="text" value="${prod.n}" onchange="completo['${catKey}'].i[${idx}].n = this.value">
-                            <input type="number" value="${prod.p}" onchange="completo['${catKey}'].i[${idx}].p = parseInt(this.value)">
+                            <input type="number" step="0.01" value="${prod.p}" onchange="completo['${catKey}'].i[${idx}].p = parseFloat(this.value) || 0">
                             <input type="text" value="${prod.img || ''}" onchange="completo['${catKey}'].i[${idx}].img = this.value">
                             <input type="checkbox" ${prod.sl ? 'checked' : ''} onchange="completo['${catKey}'].i[${idx}].sl = this.checked">
                             <input type="checkbox" ${prod.ss ? 'checked' : ''} onchange="completo['${catKey}'].i[${idx}].ss = this.checked">
